@@ -1,0 +1,72 @@
+/* A marca: asterisco roxo colado ao nome, nome em peso regular. Só tokens. */
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sw-text-base);
+  white-space: nowrap;
+  user-select: none;
+  line-height: 1;
+}
+
+.icone {
+  color: var(--sw-primary);
+  flex-shrink: 0;
+}
+
+.nome {
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.01em;
+}
+
+/* O asterisco tem respiro interno no desenho; o gap compensa pouco. */
+.xs {
+  gap: 2px;
+  font-size: var(--font-3xs);
+}
+
+.sm {
+  gap: 3px;
+  font-size: var(--font-base);
+}
+
+.md {
+  gap: 4px;
+  font-size: var(--font-lg);
+}
+
+.lg {
+  gap: 0;
+  font-size: var(--font-xl);
+}
+
+/* No tamanho grande o respiro interno do asterisco (~16px por lado) afasta
+   demais o nome e desloca o conjunto para a direita quando centralizado:
+   puxa o texto para perto e anula o respiro da esquerda. */
+.lg .icone {
+  margin-left: -16px;
+  margin-right: -8px;
+}
+
+/* Só o asterisco: sem o nome, não há o que puxar para perto, então sem as margens negativas do .lg */
+.soIcone .icone {
+  margin: 0;
+}
+
+/* Extra grande, só o ícone (ex.: cabeçalho de modal). O desenho do asterisco ocupa ~54% da largura e
+   ~60% da altura da caixa do SVG; as margens negativas tiram esse respiro, de modo que o que ocupa
+   espaço é o desenho em si (~67 x 75 px) e ele alinha com a margem do conteúdo. */
+.xl {
+  gap: 0;
+  font-size: var(--font-xl);
+  --tam-icone: 124px; /* igual ao ICONE.xl em Marca.tsx */
+}
+
+.xl.soIcone .icone {
+  margin: calc(var(--tam-icone) * -0.198) calc(var(--tam-icone) * -0.231);
+}
+
+.sobrePrimaria,
+.sobrePrimaria .icone {
+  color: var(--sw-on-primary);
+}

@@ -1,0 +1,221 @@
+/* ==========================================================================
+   TIME PICKER — Roletas Drum Wheel compactas de Horas e Minutos
+   Obsidian/iOS Style: Sem cabeçalhos HORA/MIN, centralizado, sem background ativo,
+   gradiente de esmaecimento suave e destaque tipográfico no centro.
+   ========================================================================== */
+
+.container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* --- Trigger Padrão --- */
+.trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8, 8px);
+    background: transparent;
+    border: var(--sw-border-width, 1px) solid var(--sw-border);
+    border-radius: var(--radius-md, 8px);
+    height: 32px;
+    min-height: 32px;
+    padding: 0 var(--space-12, 12px);
+    font-family: var(--font-primary, inherit);
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-medium, 500);
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.trigger:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+    border-color: var(--sw-border-strong);
+}
+
+.triggerOpen {
+    color: var(--sw-primary);
+    background: var(--sw-primary-soft);
+    border-color: var(--sw-primary);
+}
+
+.triggerValue {
+    color: var(--sw-text-base);
+    font-variant-numeric: tabular-nums;
+}
+
+.triggerOpen .triggerValue {
+    color: var(--sw-primary);
+}
+
+.chevron {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0.7;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.customTriggerBtn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    text-align: left;
+}
+
+/* --- Popover Compacto --- */
+.popover {
+    position: absolute;
+    top: calc(100% + var(--space-6, 6px));
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    background: var(--dropdown-bg, #1c1c1c);
+    border: var(--sw-border-width, 1px) solid var(--sw-border);
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 4px 6px;
+    animation: timePickerIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 120px;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+:global([data-theme='light']) .popover {
+    background: #ffffff;
+    border-color: var(--sw-border-strong, #d3d3d3);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+.popoverRight {
+    right: 0;
+    left: auto;
+}
+
+.popoverLeft {
+    left: 0;
+    right: auto;
+}
+
+@keyframes timePickerIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Container da Roleta com Visor Central e Máscara de Esmaecimento --- */
+.wheelWrapper {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Gradiente que esmaece os itens nos extremos superior e inferior */
+    mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+}
+
+.wheelColumns {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 2px;
+}
+
+.wheelColumn {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 42px 0; /* Padding para que o 1º e o último item alcancem o centro exato */
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    box-sizing: border-box;
+}
+
+.wheelColumn::-webkit-scrollbar {
+    display: none;
+}
+
+.wheelSeparator {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    color: var(--sw-text-base);
+    user-select: none;
+    padding: 0 1px;
+    margin-bottom: 2px;
+    z-index: 2;
+}
+
+/* --- Item da Roleta --- */
+.wheelItem {
+    height: 36px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent !important;
+    font-family: inherit;
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--sw-text-muted);
+    opacity: 0.35;
+    transform: scale(0.85);
+    cursor: pointer;
+    transition: color 0.12s ease, opacity 0.12s ease, transform 0.12s ease, font-size 0.12s ease;
+    user-select: none;
+    flex-shrink: 0;
+    padding: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: normal;
+}
+
+.wheelItem:hover {
+    opacity: 0.75;
+    color: var(--sw-text-base);
+    background: transparent !important;
+}
+
+:global([data-theme='light']) .wheelItem {
+    color: #727272;
+}
+
+:global([data-theme='light']) .wheelItem:hover {
+    color: #171717;
+}
+
+/* Item Ativo Central: Maior, Branco Brilhante e sem background */
+.wheelItemActive,
+.wheelItemActive:hover {
+    color: #ffffff !important;
+    font-size: var(--font-base) !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    transform: scale(1.08) !important;
+    background: transparent !important;
+}
+
+:global([data-theme='light']) .wheelItemActive,
+:global([data-theme='light']) .wheelItemActive:hover {
+    color: #171717 !important;
+    background: transparent !important;
+}

@@ -1,0 +1,251 @@
+/* Mesma altura do header principal (--header-height): eram 52px cravados contra
+   48px do Header, e a diferença de 4px desalinhava a borda inferior dos dois,
+   que ficam lado a lado no topo da tela. */
+.drawerHeader {
+    height: var(--header-height);
+    padding: 0 var(--space-12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: var(--sw-border-width) solid var(--sw-border);
+    gap: var(--space-8);
+    background: transparent; /* o fundo é do cartão da lista (`.drawerListCard`) */
+    /* Acompanha o `border-top-left-radius` do .drawerInner. O header é o
+       primeiro filho e tem fundo próprio, então sem isto ele repintaria o canto
+       quadrado por cima do raio do pai. Resolver por `overflow: hidden` no
+       .drawerInner cortaria os dropdowns que abrem daqui de dentro. */
+    border-top-left-radius: var(--radius-lg);
+}
+
+/* Tema claro: o header da lista fica branco, igual ao cartao que o envolve (ver .drawerListCard). */
+:global([data-theme='light']) .drawerHeader {
+    background: transparent;
+}
+
+
+/* Dentro do card da empresa (FocusedOrgView): a borda do card já separa, então
+   sem fundo, linha nem raio próprios. 16px à esquerda = mesmo recuo do logo do
+   hero; 10px à direita compensam o respiro interno dos botões de 28px. */
+.drawerHeaderDentroDoCard {
+    height: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    padding: 0 10px 0 16px;
+    background: transparent;
+    border-bottom: none;
+    border-top-left-radius: 0;
+}
+
+.focusHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.backToListBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 0;
+}
+
+.backToListBtn:hover {
+    color: var(--sw-text-base);
+}
+
+.focusHeaderActions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    gap: 12px;
+    flex-wrap: nowrap;
+    min-width: fit-content;
+}
+
+.moreOptionsBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    color: var(--sw-text-muted) !important;
+    cursor: pointer;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 6px;
+    border-radius: var(--radius-2xs);
+    line-height: var(--leading-none);
+    outline: none;
+}
+
+.moreOptionsBtn:hover {
+    color: var(--sw-text-base) !important;
+    background: var(--sw-hover) !important;
+}
+
+.refreshBtn {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-xs);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.refreshBtn:hover:not(:disabled) {
+    background: var(--sw-hover);
+    color: var(--sw-primary);
+}
+
+.refreshBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.spin {
+    animation: swSpin 1s linear infinite;
+}
+
+@keyframes swSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: var(--dropdown-bg);
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 0;
+    min-width: 180px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-base);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropdownItem:hover {
+    background: var(--sw-hover);
+}
+
+.mainHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.drawerInputWrapper {
+    display: flex;
+    align-items: center;
+    background: var(--sw-surface-base);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-10);
+    height: 36px;
+    flex: 1;
+    margin-right: var(--space-8);
+    outline: 2px solid transparent;
+    transition: outline-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerInputWrapper:hover {
+    background: var(--sw-hover);
+}
+
+.drawerInputWrapper:focus-within {
+    background: var(--sw-surface-base);
+    outline-color: var(--sw-primary-border);
+}
+
+.inputIcon {
+    color: var(--sw-text-subtle);
+    flex-shrink: 0;
+    margin-right: var(--space-8);
+}
+
+.drawerInput {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-base);
+    font-size: var(--font-xs);
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+}
+
+.drawerInput::placeholder {
+    color: var(--sw-text-subtle);
+}
+
+.clearSearchBtn {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    padding: var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-card);
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clearSearchBtn:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}
+
+.headerRightActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.backBtn {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-md);
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.backBtn:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}

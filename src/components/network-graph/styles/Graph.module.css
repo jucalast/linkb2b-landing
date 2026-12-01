@@ -1,0 +1,433 @@
+.container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    background-color: var(--sw-bg, #000000);
+    color: var(--sw-text-base);
+    font-family: var(--font-primary);
+    overflow: hidden;
+}
+
+/* --- CROMO DA ESQUERDA (sidenav + drawer) ------------------------------- */
+.navShell {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    flex-shrink: 0;
+    background: var(--sw-sidenav-bg, #4f46e5);
+    z-index: 1000;
+}
+
+:global([data-theme='light']) .navShell {
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+/* --- MAIN WORKSPACE --- */
+.mainWrapper {
+    height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: var(--sw-bg, #000000);
+    transition: background var(--transition-fast);
+}
+
+.contentWrapper {
+    height: 100%;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    background: var(--sw-bg, #000000);
+}
+
+:global([data-theme='light']) .contentWrapper {
+    background: var(--sw-bg);
+}
+
+:global([data-theme='light']) .mainWrapper {
+    background: var(--sw-bg);
+}
+
+/* Coluna do painel: header em cima, `.mainContent` embaixo.
+   Ocupa só o espaço à direita do Drawer — a mesma largura que o header tinha
+   quando ficava dentro do painel. */
+/* Coluna: só empilha header e painel. Sem superfície e sem raio — o header tem
+   a cor do cromo, e o painel é que é a superfície arredondada. */
+.mainColumn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.mainColumnTasks {
+    background: var(--sw-sidebar);
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+    border-bottom-left-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.mainColumnTasks .mainContent {
+    background: var(--sw-sidebar);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.navShellCrm {
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+:global([data-theme='light']) .navShellCrm {
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+.containerCrm,
+.mainWrapperCrm,
+.contentWrapperCrm {
+    /* Roxo do cromo, não a cor do painel: o painel do CRM tem os cantos da
+       esquerda arredondados (mesmo raio do drawer) e a fresta precisa revelar o
+       mesmo roxo que aparece atrás do drawer. O painel pinta o próprio fundo. */
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+:global([data-theme='light']) .containerCrm,
+:global([data-theme='light']) .mainWrapperCrm,
+:global([data-theme='light']) .contentWrapperCrm {
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+.mainColumnCrm {
+    background: var(--sw-sidebar);
+    border-top-left-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+.mainColumnCrm .mainContent {
+    background: var(--sw-sidebar);
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+/* Com o drawer aberto ao lado (página da empresa) o cromo arredondado é o do
+   drawer; esta coluna emenda nele com o canto reto. */
+.mainColumnCrmComDrawer,
+.mainColumnCrm.mainColumnCrmComDrawer .mainContent {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* Tema claro: aqui o canto mantém o raio, e o que aparece por trás dele é
+   branco, não o roxo do cromo — o roxo vazaria entre o drawer e este painel. */
+:global([data-theme='light']) .mainColumnCrmComDrawer {
+    border-top-left-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-xl);
+}
+
+:global([data-theme='light']) .mainColumnCrm.mainColumnCrmComDrawer .mainContent {
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+:global([data-theme='light']) .mainWrapperCrm:has(.mainColumnCrmComDrawer),
+:global([data-theme='light']) .contentWrapperCrm:has(.mainColumnCrmComDrawer) {
+    background: var(--sw-sidebar);
+}
+
+/* O painel do grafo. É daqui que sai o arredondamento. */
+.mainContent {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: var(--sw-bg); /* igual ao fundo do app (dark e light) */
+    border-radius: var(--radius-lg);
+    transition: background var(--transition-fast);
+}
+
+:global([data-theme='light']) .mainContent {
+    background: var(--sw-bg); /* cinza do fundo do app */
+}
+
+:global([data-theme='light']) .mainColumnTasks,
+:global([data-theme='light']) .mainColumnTasks .mainContent {
+    background: var(--sw-bg); /* pai cinza; cabeçalho e ficha são cartões brancos */
+}
+
+
+.dottedBackground {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.6;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--sw-grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--sw-grid-color) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.graphWrapper {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+}
+
+.graphWrapper :global(.react-flow) {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+}
+
+/* React Flow Controls Integration */
+/* Barra única e horizontal: zoom, ajuste, Analista de IA, debug e o seletor de
+   modelo. O react-flow empilha os controles em coluna por padrão.
+
+   `overflow: visible` porque o seletor de modelo abre um dropdown: com o
+   `hidden` de antes, a lista era cortada na borda da barra.
+
+   Sem sombra no escuro — a barra já se separa do grafo pela borda e pelo fundo
+   sólido. No claro a sombra continua, pela regra logo abaixo. */
+/* `top: 0` — sem margem superior, encostada no topo do grafo.
+
+   Não precisa de regra para desviar de notificação: o container delas é
+   `position: relative` e fica ANTES do `.graphWrapper` no mesmo flex column,
+   então ocupa altura e empurra o grafo para baixo. Como a barra é absoluta
+   DENTRO do grafo, ela desce junto, sozinha. Uma regra condicional aqui seria
+   um segundo mecanismo para o que o fluxo já resolve — e ficaria dessincronizada
+   na hora que a altura da notificação mudasse. */
+.graphWrapper :global(.react-flow__controls) {
+    position: absolute;
+    top: calc(var(--header-height) - var(--space-8)); /* o header do grafo flutua por cima do mapa */
+    bottom: auto !important;
+    left: 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--sw-surface-raised);
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    overflow: visible;
+    padding: 2px;
+}
+
+/* O seletor de modelo dentro da barra: sem cara de botão de controle, e com o
+   dropdown livre para escapar por cima do grafo. */
+.controlsModelSlot {
+    display: flex;
+    align-items: center;
+    margin-left: var(--space-4);
+    position: relative;
+    z-index: 1;
+}
+
+:global([data-theme='light']) .graphWrapper :global(.react-flow__controls) {
+    box-shadow: none !important;
+    border: 2px solid var(--sw-border-strong);
+}
+
+.graphWrapper :global(.react-flow__controls-button) {
+    background: transparent;
+    border: var(--sw-border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--sw-text-muted);
+    fill: currentColor;
+    transition: var(--transition-fast);
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1px;
+}
+
+.graphWrapper :global(.react-flow__controls-button:hover) {
+    background: var(--sw-hover);
+    border-color: var(--sw-border);
+    color: var(--sw-text-base);
+}
+
+/* Estado "Analista de IA" analisando — mesmo padrão visual do botão "Parar"
+   da Floating Toolbar (fundo/texto vermelho + ícone girando via .loadingAnim) */
+.aiAnalyzing,
+.aiAnalyzing:hover {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: var(--sw-status-danger) !important;
+    cursor: default;
+}
+
+.graphWrapper :global(.react-flow__controls-button svg) {
+    fill: currentColor;
+    width: 20px;
+    height: 20px;
+}
+
+.graphWrapper :global(.react-flow__controls-button svg[stroke]) {
+    fill: none;
+}
+
+.graphWrapper :global(.react-flow__attribution) {
+    display: none;
+}
+
+.loadingAnim {
+    animation: swSpin 1s linear infinite;
+}
+
+.loadingIconGray {
+    color: var(--sw-text-muted) !important;
+    animation: swSpin 1s linear infinite;
+    opacity: 0.6;
+}
+
+@keyframes swSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinnerSmall {
+    width: 20px;
+    height: 20px;
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-top-color: var(--sw-text-base);
+    border-radius: 50%;
+    animation: swSpin 1s linear infinite;
+}
+
+.helperText {
+    font-size: var(--font-xs);
+    color: var(--sw-status-warning);
+    position: absolute;
+    bottom: -18px;
+}
+
+.error {
+    background: var(--sw-alert-bg);
+    color: var(--sw-status-danger);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: var(--sw-border-width) solid rgba(239, 68, 68, 0.2);
+    font-size: var(--font-sm);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+/* Grafo visto de longe: o conteúdo do card (botões, links, menu) deixa de
+   receber o clique, que cai no próprio nó — e o nó dá o zoom. Perto, tudo volta
+   a funcionar normalmente. */
+.zoomLonge :global(.react-flow__node) * {
+    pointer-events: none !important;
+}
+
+/* --- PROSPECÇÃO: MAPA COMO FUNDO DA PÁGINA INTEIRA ------------------------
+   O mapa vira a camada de baixo do container; o cromo e a área central ficam
+   transparentes e deixam o clique passar para ele. Só o que flutua (sidenav,
+   painel, header, avisos, card do lead e barra de baixo) recebe o mouse. */
+.containerMapa {
+    position: relative;
+}
+
+.mapaDeFundo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 56px; /* largura da sidenav: o mapa começa nela, com os cantos arredondados como nas outras páginas */
+    z-index: 0;
+    border-top-left-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-xl);
+    overflow: hidden;
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1); /* mesmo tempo da sidenav abrindo */
+}
+
+/* Sidenav aberta (hover, 200px): o mapa acompanha, senão a barra cobre os cantos arredondados */
+.containerMapa:has([data-sidebar]:hover) .mapaDeFundo {
+    left: 200px;
+}
+
+.mapaDeFundo > * {
+    border-radius: 0 !important;
+}
+
+.containerMapa .navShell,
+:global([data-theme='light']) .containerMapa .navShell {
+    background: transparent;
+    position: relative;
+    z-index: 2;
+}
+
+.containerMapa .mainWrapper,
+.containerMapa .contentWrapper,
+.containerMapa .mainColumn,
+.containerMapa .mainContent,
+.containerMapa .graphWrapper,
+:global([data-theme='light']) .containerMapa .mainWrapper,
+:global([data-theme='light']) .containerMapa .contentWrapper,
+:global([data-theme='light']) .containerMapa .mainContent {
+    background: transparent;
+    pointer-events: none;
+}
+
+.containerMapa .mainWrapper {
+    z-index: 1;
+}
+
+.containerMapa .mainColumn > header,
+:global([data-theme='light']) .containerMapa .mainColumn > header {
+    background: transparent;
+}
+
+.containerMapa .mainColumn > *:not(.mainContent),
+.containerMapa .mainContent > *:not(.graphWrapper),
+.containerMapa .graphWrapper > * {
+    pointer-events: auto;
+}
+
+/* --- CANTOS ARREDONDADOS JUNTO À SIDENAV, EM TODAS AS PÁGINAS --------------
+   O painel logo à direita da sidenav tem os cantos de cima e de baixo
+   arredondados, e a cor da sidenav aparece por trás (dark e light). Com o
+   drawer aberto, quem arredonda é o próprio drawer; sem ele, é a área central. */
+.container,
+:global([data-theme='light']) .container {
+    background-color: var(--sw-sidenav-bg, #4f46e5);
+}
+
+.mainWrapperSemPainel {
+    border-top-left-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-xl);
+}
+
+/* Prospecção: o + / - do mapa nasce no canto superior esquerdo do mapa, que
+   fica por baixo do painel flutuante. Com o painel aberto ele anda para depois
+   dele (360px do painel + 12px de folga dele + o respiro normal de 16px). */
+.containerMapa :global(.leaflet-top .leaflet-control-zoom) {
+    transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Abaixo do cabeçalho (que agora é vidro sobre o mapa), senão o título
+       fica por cima do + / -. */
+    margin-top: calc(var(--header-height) + var(--space-8)) !important;
+}
+.containerMapa:has([class*="drawerWrapperOpen"]) :global(.leaflet-top .leaflet-control-zoom) {
+    margin-left: calc(360px + var(--space-12) + var(--space-16)) !important;
+}

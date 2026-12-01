@@ -1,0 +1,809 @@
+@import url('https://fonts.cdnfonts.com/css/sf-pro-display');
+
+/* Mapeamento universal oficial Apple SF Pro (iOS / macOS) */
+@font-face {
+   font-family: 'SF Pro';
+   font-style: normal;
+   font-weight: 400;
+   src: local('SF Pro Display'), local('SF Pro Text'), local('SF Pro'), local('-apple-system'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYREGULAR.woff') format('woff');
+   font-display: swap;
+}
+
+@font-face {
+   font-family: 'SF Pro';
+   font-style: normal;
+   font-weight: 500;
+   src: local('SF Pro Display Medium'), local('SF Pro Text Medium'), local('SF Pro Medium'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYMEDIUM.woff') format('woff');
+   font-display: swap;
+}
+
+@font-face {
+   font-family: 'SF Pro';
+   font-style: normal;
+   font-weight: 600;
+   src: local('SF Pro Display Semibold'), local('SF Pro Text Semibold'), local('SF Pro Semibold'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYSEMIBOLDITALIC.woff') format('woff');
+   font-display: swap;
+}
+
+@font-face {
+   font-family: 'SF Pro';
+   font-style: normal;
+   font-weight: 700;
+   src: local('SF Pro Display Bold'), local('SF Pro Text Bold'), local('SF Pro Bold'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYBOLD.woff') format('woff');
+   font-display: swap;
+}
+
+:root {
+   /* CENTRAL FONT SYSTEM - APPLE SF PRO (SAN FRANCISCO PRO) */
+   --font-primary: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+   --font-rounded: 'SF Pro Rounded', 'SF Pro Display', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+   --font-mono: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, "JetBrains Mono", "Fira Code", monospace;
+
+   /* CENTRAL TYPOGRAPHY SCALE
+     Os três degraus abaixo de --font-xs cobrem a micro-tipografia da interface
+     (selos, contadores, timestamps, metadados). Antes eles não existiam: a escala
+     começava em 15px, então ~73 declarações espalhadas pelos componentes cravavam
+     8–14px na mão por falta de token. */
+   --font-4xs: 10px;
+   /* selos, contadores, badges */
+   --font-3xs: 12px;
+   /* metadados, legendas */
+   --font-2xs: 13px;
+   /* rótulos densos, linhas de tabela */
+   --font-xs: 15px;
+   --font-sm: 17px;
+   --font-base: 18px;
+   --font-md: 19px;
+   --font-lg: 22px;
+   --font-xl: 30px;
+   --font-2xl: 38px;
+   --font-3xl: 48px;
+
+   /* PESO TIPOGRÁFICO
+     Degraus tirados do uso real: 500 e 600 concentravam 307 das 392 declarações
+     do projeto, então a escala é ancorada neles em vez de numa progressão
+     genérica. O 800 que existia em 10 pontos colapsa em --weight-bold: 700 e 800
+     são praticamente indistinguíveis na família em uso, e ter os dois era o que
+     fazia dois títulos irmãos parecerem de sistemas diferentes. */
+   --weight-light: 300;
+   /* decorativo (Nexa ExtraLight) */
+   --weight-regular: 400;
+   /* corpo de texto corrido */
+   --weight-medium: 500;
+   /* texto de UI padrão */
+   --weight-semibold: 600;
+   /* rótulos, títulos de card */
+   --weight-bold: 700;
+   /* ênfase e títulos */
+
+   /* ENTRELINHA
+     Cinco clusters observados no código. Cada degrau é o valor MAIS FREQUENTE do
+     seu cluster, não a média: assim 93 das 111 declarações existentes não mudam
+     de aparência ao adotar o token — só ganham nome. As 18 restantes mudam no
+     máximo 0.1.
+
+     Não use para centralizar texto em controle de altura fixa (o padrão
+     `line-height: 32px`): isso é layout, e o caminho é flex + align-items. */
+   --leading-none: 1;
+   /* ícone, contador, controle de 1 linha */
+   --leading-tight: 1.2;
+   /* títulos, números grandes */
+   --leading-snug: 1.4;
+   /* rótulos e texto de UI */
+   --leading-normal: 1.5;
+   /* corpo */
+   --leading-relaxed: 1.6;
+   /* leitura longa: mensagens, markdown */
+
+   /* DARK MODE (Console / Obsidian Style) - DEFAULT
+     Escada re-ancorada no PRETO ABSOLUTO. Trocar --sw-sidebar de #131313 para
+     #000000 quebrou a escada em dois pontos:
+
+     1. --sw-bg (#0d0d0d) passou a ser mais CLARO que o shell. O canvas é o PISO
+        da escada — com o shell abaixo dele a ordem inverte, e num design flat
+        (--sw-border-width: 0, --sw-shadow: none) a escada é a única separação
+        que existe. Aqui os dois compartilham o piso preto.
+
+     2. Os cinzas de superfície tinham viés AZUL (#1b1b1b e #262626 têm o canal
+        B ~4 acima do R). Sobre o #131313 neutro de antes isso não aparecia;
+        sobre preto vira a única cor de um campo sem cor nenhuma, e os painéis
+        leem como névoa azulada flutuando. Agora são neutros puros (R=G=B).
+
+     Os degraus são MAIORES que os de um tema cinza (+13 e +9, contra +7/+8): o
+     sRGB é codificado em gama, então perto do preto a mesma diferença de código
+     rende menos diferença percebida. Manter +8 a partir do zero deixaria os
+     painéis colados no fundo.
+
+     ESCADA ATUAL — comprimida para acompanhar o canvas preto:
+
+        canvas / shell    #000000    0
+        grafo             #0e0e0e   14
+        painel (base)     #0d0d0d   13
+        menu flutuante    #131313   19
+        chip (raised)     #161616   22
+
+     Os degraus encolheram ~30% em relação à versão anterior (base 18→13,
+     raised 30→22). É o mínimo que ainda separa: com --sw-border-width em 0 e
+     --sw-shadow em none, a diferença de superfície é a ÚNICA separação que
+     existe entre um painel e o fundo. Encolher mais funde os dois, e a
+     interface perde a noção de camada — especialmente em monitor de baixo
+     contraste, onde estes degraus já são o limite do perceptível. */
+   --sw-bg: #0d0d0d;
+   --sw-graph-bg: #0e0e0e;
+   /* O grid é traço de 1px sobre o canvas preto: em 0.05 ele compunha #0d0d0d e
+     sumia. */
+   --sw-grid-color: rgba(255, 255, 255, 0.07);
+   --sw-sidebar: #0d0d0d;
+   --sw-surface-base: #0d0d0d;
+   --sw-surface-raised: #161616;
+   /* Superfície única de todo menu flutuante (dropdown, popover, autocomplete).
+     Antes cada um usava um fundo diferente — --sw-sidebar, --sw-surface-base,
+     --sw-surface-raised e #181818 — então menus vizinhos não pareciam do mesmo
+     sistema. O tema claro sobrescreve este valor: #090909 sobre fundo branco
+     seria uma caixa preta. */
+   /* Sobe junto com a escada: em #101010 o menu flutuante ficava ABAIXO do
+     --sw-surface-base sobre o qual ele abre, e um dropdown mais escuro que o
+     painel de origem lê como buraco, não como camada por cima. */
+   --dropdown-bg: #131313;
+   --sw-surface-overlay: rgba(6, 6, 6, 0.96);
+   /* Alpha branco compõe contra o que estiver atrás. Sobre o #131313 de antes,
+     0.08 rendia #232323; sobre preto rende #141414, e a borda desaparece. Os
+     valores sobem para devolver o mesmo resultado composto. */
+   --sw-border: rgba(255, 255, 255, 0.1);
+   --sw-border-strong: rgba(255, 255, 255, 0.18);
+   /* Os dois tokens abaixo foram definidos em cd55bc8 e apagados por engano em
+     2b65e01 — um commit que no resto só ADICIONAVA linhas aqui. Ninguém
+     percebeu porque nada quebra ruidosamente: var() sem valor torna a
+     declaração inválida em tempo de computação e o navegador a descarta. De
+     20/jun/2026 até agora, 208 declarações `border:` em 43 arquivos e 22
+     `box-shadow:` em 12 não pintavam nada.
+
+     --sw-shadow volta ao valor original. --sw-border-width fica em 0: o
+     original era 1.5px, mas trazer 208 bordas de volta de uma vez pesa demais;
+     em 0 o atalho `border:` continua VÁLIDO (só invisível), então dá para
+     subir para --border-width-sm (1px) quando quiser, sem tudo mudar junto. */
+   --sw-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+   --sw-border-width: 0px;
+   --sw-sidenav-bg: #0d0d0d;
+   --sw-primary: #818cf8;
+   --sw-primary-hover: #a5b4fc;
+   /* Mesmo efeito de composição das bordas, e este pesa mais: --sw-primary-soft
+     é o preenchimento de 52 botões/chips primários (o "Cruzar agora" e o selo
+     "em vigor" do ICP, entre outros). Em 0.12 sobre preto ele compunha #191919
+     — quase indistinguível do painel — e o botão primário perdia o corpo que
+     o distinguia de um link. */
+   --sw-primary-soft: rgba(129, 140, 248, 0.16);
+   --sw-primary-border: rgba(129, 140, 248, 0.32);
+   /* Texto sobre preenchimento sólido de --sw-primary. */
+   --sw-on-primary: #ffffff;
+   /* Escada de texto NEUTRA (R=G=B). Era zinc — #e4e4e4, #a2a2a2, #727272 — que
+     tem o canal B 3 a 9 pontos acima do R. Sobre o #131313 antigo isso lia como
+     cinza; sobre preto absoluto a tela inteira ganha um véu azulado, porque o
+     texto é a maior área de cor de qualquer UI densa como esta.
+
+     --sw-text-muted subiu de luminância junto com a troca: #737373, o neutro
+     equivalente ao zinc-500, daria 4.43:1 sobre preto e ficaria abaixo do piso
+     de 4.5. Em #787878 são 4.76:1 — acima do piso, e ainda melhor que os 4.34:1
+     que o #727272 entregava sobre o fundo antigo. */
+   --sw-text-base: #e5e5e5;
+   --sw-text-subtle: #a3a3a3;
+   --sw-text-muted: #787878;
+   /* Mapa escuro derivado do basemap COLORIDO (Voyager), não de um monocromático.
+     O par invert + hue-rotate(180deg) é o que permite isso: `invert` vira a
+     luminância E a matiz; o `hue-rotate` devolve só a matiz. A água clara vira
+     azul escuro, o parque claro vira verde escuro, a via branca vira preta —
+     as cores continuam significando o que significam num mapa de verdade.
+
+     brightness > 1 DEPOIS do invert é o que tira o mapa do quase-preto: com
+     0.92 o terreno sumia num breu só e sobravam as vias flutuando. Em 1.12 o
+     fundo ganha o cinza-esverdeado que o dark mode do Google tem, e o contrast
+     abaixo de 1 evita que os rótulos claros estourem em cima dele.
+
+     O `grayscale(0.2)` de antes ia na direção contrária: tirava cor de um
+     basemap que já não tinha nenhuma. */
+   --sw-map-filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(0.88) saturate(0.95);
+
+   /* Terminal Colors */
+   --terminal-system: #818cf8;
+   --terminal-success: #22c55e;
+   --terminal-info: #60a5fa;
+   --terminal-warning: #f59e0b;
+   --terminal-error: #ef4444;
+   --terminal-muted: #787878;
+   --terminal-text: #e5e5e5;
+
+   /* Graph Purple Themes */
+   --sw-graph-purple-bg: #000000;
+   /* Neutral Dark — acompanha --sw-bg */
+   --sw-graph-purple-edge: #818cf8;
+   /* Light Purple */
+
+   /* ── Hierarquia de senioridade ────────────────────────────────────────────
+     A escala que colore os nós do grafo por nível. Está documentada em
+     skills/design-specialist.md desde sempre, mas nunca tinha existido como
+     token: os seis valores viviam cravados em Nodes.module.css e
+     ReportsView.module.css, vários com `!important`, e por isso não mudavam
+     no tema claro — amarelo #fbbf24 sobre fundo branco é ilegível.
+
+     Os pares seguem os níveis do backend (`Employee.seniority`):
+       6/5 board e C-level · 4/3 diretoria e gerência · 2/1 coordenação e time  */
+   --sw-nivel-board: #7a8bff;
+   --sw-nivel-clevel: #60a5fa;
+   --sw-nivel-diretor: #2dd4bf;
+   --sw-nivel-gerente: #4ade80;
+   --sw-nivel-coordenador: #fbbf24;
+   --sw-nivel-especialista: #a2a2a2;
+
+   /* Semantic States */
+   /* 147 usos — é o feedback de hover do sistema inteiro. Sobre preto, 0.05
+     compõe #0d0d0d: existe no número e some no painel LCD. */
+   --sw-hover: rgba(255, 255, 255, 0.07);
+   --sw-alert-bg: rgba(239, 68, 68, 0.14);
+   --sw-alert-text: #ef4444;
+
+   /* Status Colors */
+   --sw-status-success: #22c55e;
+   --sw-status-warning: #f59e0b;
+   --sw-status-danger: #ef4444;
+   --sw-status-info: #60a5fa;
+
+   /* ── CORES DE MARCA (canais e sistemas externos) ─────────────────────────
+     Identidade de terceiros: não são escolha nossa e por isso NÃO mudam entre
+     os temas — o verde do WhatsApp é o verde do WhatsApp no claro e no escuro.
+     Existem como token porque estavam repetidas como literal em vários pontos
+     do chat, e literal repetida é onde a divergência começa (um componente com
+     `#f36e21`, outro com `#F36E21`, um terceiro com um laranja aproximado).
+
+     Não use para estado: erro/sucesso/aviso são `--sw-status-*`, que invertem
+     de luminância corretamente entre os temas. */
+   --brand-whatsapp: #25d366;
+   --brand-pipedrive: #f36e21;
+   --brand-outlook: #0078d4;
+   --brand-linkedin: #0a66c2;
+
+   /* ── PILLS / BADGES ──────────────────────────────────────────────────────
+     Preenchimento SÓLIDO (a linguagem antiga era translúcida com borda) e sem
+     uppercase. Pares bg/fg em vez de um único token de contraste porque as
+     cores de status INVERTEM de luminância entre os temas: no escuro elas são
+     claras e pedem texto escuro; no claro são saturadas e pedem texto branco.
+     A cor continua semântica — lavanda é só o padrão das pills informativas.
+     Todos os pares abaixo passam de 4.5:1. */
+   --pill-neutral-bg: rgba(255, 255, 255, 0.16);
+   --pill-neutral-fg: #e5e5e5;
+   --pill-primary-bg: #818cf8;
+   --pill-primary-fg: #161616;
+   --pill-info-bg: #60a5fa;
+   --pill-info-fg: #08182b;
+   --pill-success-bg: #22c55e;
+   --pill-success-fg: #0b2b18;
+   --pill-warning-bg: #f59e0b;
+   --pill-warning-fg: #2b1c02;
+   --pill-danger-bg: #ef4444;
+   --pill-danger-fg: #2b0808;
+   --pill-purple-bg: #a855f7;
+   --pill-purple-fg: #1e0733;
+
+   /* DESIGN TOKENS - BORDER RADII */
+   /* Referência: o floating toolbar (Toolbar.module.css), que já definia dois
+     raios de propósito — caixas/containers (.refineTab, .optionsContainer) em
+     --radius-lg (16px) e botões (.toolbarSegment, .areaBtn, .detectBtn) em
+     8px (--radius-sm). --radius-md (12px) segue independente: é usado por
+     vários painéis/cards/modais (ConfirmModal, notificações, scheduler etc.)
+     que não são botões — colapsar ele em --radius-sm encolheria esses
+     componentes sem necessidade. --radius-xs aponta pra --radius-sm porque,
+     em todo uso encontrado, já era badge/botão minúsculo.
+     --radius-full (círculo) fica de fora de propósito: avatares, botões de
+     fechar redondos etc. continuam circulares.
+
+     Os dois degraus micro (--radius-2xs/--radius-xs) foram criados na
+     padronização: a escala parava em 8px, e ~76 declarações cravavam 2–7px na
+     mão por não terem token. --radius-xs deixou de ser alias de --radius-sm e
+     passou a valer 6px (tinha só 2 usos, ambos de botão minúsculo). */
+   --radius-lg: 16px;
+   --radius-md: 12px;
+   --radius-sm: 8px;
+   --radius-xs: 6px;
+   /* chips, inputs compactos */
+   --radius-2xs: 4px;
+   /* selos, tags, indicadores */
+   --radius-xl: 24px;
+   --radius-full: 9999px;
+
+   /* DESIGN TOKENS - CONTROLES (botões, tabs, chips, inputs)
+     A auditoria encontrou 9 alturas diferentes só no ChatPanel (22/24/28/32/34/
+     38/40/44) e 18 combinações de padding. Estes 4 degraus cobrem todos os casos
+     reais. Use a ALTURA + padding horizontal; evite padding vertical em controle,
+     porque ele briga com a altura fixa e produz caixas de tamanhos diferentes.
+     Atenção: alturas de ÍCONE e avatar (14/16/20/24px) não são controles — elas
+     seguem os tokens --icon-* e não devem usar esta escala. */
+   --control-xs: 24px;
+   /* botão de ícone compacto, chip denso */
+   --control-sm: 28px;
+   /* botão secundário compacto */
+   --control-md: 34px;
+   /* padrão: botões de texto, inputs, tabs */
+   --control-lg: 40px;
+   /* CTA e alvo de toque confortável */
+
+   --control-pad-sm: 0 var(--space-10);
+   --control-pad-md: 0 var(--space-14);
+   --control-pad-lg: 0 var(--space-20);
+
+   /* PILLS / BADGES — selo arredondado de status e contagem.
+     Padding vertical mínimo aqui é intencional: a pill acompanha a linha de texto
+     em que vive, então altura fixa a desalinharia. */
+   --pill-padding: 2px var(--space-10);
+   /* pill de rótulo/status */
+   --pill-padding-tight: 0 var(--space-6);
+   /* contador numérico ao lado de um título */
+   --pill-font: var(--font-4xs);
+   /* Peso único: a auditoria achou 500, 600, 700 e 900 no mesmo tipo de elemento.
+     600 mantém o selo legível a 10px sem o aspecto "gritado" do 900.
+     Aponta para a escala em vez de repetir o número: se o degrau semibold mudar,
+     as pills acompanham em vez de virar a exceção. */
+   --pill-font-weight: var(--weight-semibold);
+
+   /* DESIGN TOKENS - ICON SIZES */
+   --icon-xs: 12px;
+   --icon-sm: 16px;
+   --icon-md: 20px;
+   --icon-lg: 24px;
+   --icon-xl: 32px;
+   --icon-sidebar: 20px;
+   --icon-input: 16px;
+   --icon-card-main: 20px;
+   --icon-card-sub: 12px;
+
+   /* DESIGN TOKENS - SPACING SCALE (Margens e Paddings) */
+   --space-2: 2px;
+   --space-4: 4px;
+   --space-6: 6px;
+   --space-8: 8px;
+   --space-10: 10px;
+   --space-12: 12px;
+   --space-14: 14px;
+   --space-16: 16px;
+   --space-20: 20px;
+   --space-24: 24px;
+   --space-32: 32px;
+   --space-40: 40px;
+   --space-48: 48px;
+   --space-64: 64px;
+
+   /* BORDER WIDTHS */
+   --border-width-sm: 1px;
+   --border-width-md: 1.5px;
+   --border-width-lg: 2px;
+
+   /* Tokens consumidos por 42 módulos CSS (Toolbar, Drawer, ChatPanel etc.).
+     DESIGN FLAT INTENCIONAL: 0px/none — a separação visual vem exclusivamente
+     da escada de superfícies (--sw-bg → --sw-sidebar → --sw-surface-*), nunca
+     de contornos ou sombras. Para dar contraste a um componente, suba um degrau
+     de superfície em vez de adicionar borda. */
+   --sw-border-width: 0px;
+   --sw-shadow: none;
+
+   /* TRANSITIONS */
+   --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+   --transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+   /* GLOBAL SHADOWS */
+   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+   --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+   /* LAYOUT DIMENSIONS */
+   --sidebar-width: 56px;
+   --header-height: 48px;
+   --chat-panel-width: 420px;
+   /* Alvo mínimo de toque/clique. Morava em chat-tokens.css, mas é regra de
+     acessibilidade do sistema inteiro, não do chat. */
+   --touch-target: 40px;
+
+   /* ---------------------------------------------------------------------------
+    Light-mode overrides (opcionalmente ativados via `data-theme="light"`):
+    Mantém o canvas/preferência de fundo preto mesmo com tema claro, porém
+    adapta superfícies internas (cards/panels) e as cores semânticas para
+    leitura em superfícies claras. Isso realiza o pedido do usuário: fundo
+    preto persistente + roxo/verde ajustados para light mode.
+----------------------------------------------------------------------------*/
+   :root[data-theme='light'] {
+      /* canvas cinza (antes preto): igual ao bloco principal do tema claro, mais abaixo */
+      --sw-bg: #ececec;
+      --sw-graph-bg: #e4e4e4;
+      --sw-sidebar: #ececec;
+
+      /* painéis e cards em light mode continuam claros para legibilidade */
+      --sw-surface-base: #ffffff;
+      --sw-surface-raised: #f7f7f7;
+      --dropdown-bg: #ffffff;
+
+      /* texto escuro em superfícies claras */
+      --sw-text-base: #0b0b0b;
+      --sw-text-subtle: #727272;
+      --sw-text-muted: #8f8f8f;
+
+      /* primária: versão mais escura do índigo/lavanda para light mode */
+      --sw-primary: #4f46e5;
+      --sw-primary-hover: #4338ca;
+      --sw-primary-soft: rgba(79, 70, 229, 0.12);
+      --sw-primary-border: rgba(79, 70, 229, 0.28);
+      --sw-on-primary: #ffffff;
+
+      /* sucesso/status: o MESMO verde do tema claro explícito ([data-theme='light'] abaixo), para o
+         verde não mudar conforme o claro vier do sistema ou da escolha da pessoa. */
+      --sw-status-success: #16a34a;
+      --pill-success-bg: #15803d;
+      --pill-success-fg: #ffffff;
+
+      /* senioridade — tons verdes/azuis um pouco mais fechados em light */
+      --sw-nivel-diretor: #0d9488;
+      --sw-nivel-gerente: #16a34a;
+
+      /* pills primárias ajustadas para leitura em superfícies claras */
+      --pill-primary-bg: #4f46e5;
+      --pill-primary-fg: #ffffff;
+   }
+
+   /* ── SUPERFÍCIES DO CHAT ─────────────────────────────────────────────────
+     Vieram de `src/styles/chat-tokens.css`, que foi removido. Só sobreviveram
+     os que têm valor PRÓPRIO por tema — os outros 18 daquele arquivo eram
+     apelidos 1:1 (`--chat-text-primary: var(--sw-text-base)`) e criavam dois
+     vocabulários para a mesma cor, que é como componentes vizinhos acabam
+     divergindo. Estes ficam porque o chat de fato pinta diferente do resto:
+     no escuro são véus translúcidos sobre o fundo, não superfícies opacas.
+
+     Os alphas subiram pelo mesmo motivo das bordas: o véu compõe contra o que
+     está atrás, e atrás agora é preto. O tertiary em 0.02 rendia #050505 sobre
+     preto — um degrau que não existe. */
+   --chat-bg-secondary: rgba(255, 255, 255, 0.055);
+   --chat-bg-tertiary: rgba(255, 255, 255, 0.03);
+   --chat-console-bg: #141414;
+   --chat-console-open-bg: #141414;
+   --chat-grid-color: rgba(255, 255, 255, 0.07);
+   --chat-user-msg-bg: #ffffff;
+   --chat-user-msg-text: #000000;
+   --chat-ai-msg-bg: rgba(255, 255, 255, 0.06);
+   --chat-ai-msg-text: rgba(255, 255, 255, 0.88);
+}
+
+[data-theme='light'] {
+   /* LIGHT MODE (Software Professional)
+     Escada de elevação espelhando o dark: canvas cinza decidido (--sw-bg) →
+     painéis brancos (--sw-sidebar / --sw-surface-base). Como o design é flat
+     (sem borda/sombra), o contraste vem SÓ da distância entre esses degraus:
+     no light eles precisam ser mais largos que no dark. Branco puro é
+     reservado a painéis e cards — nunca ao canvas. */
+   --sw-bg: #ececec;
+   --sw-graph-bg: #e4e4e4;
+   --sw-grid-color: rgba(0, 0, 0, 0.12);
+   --sw-sidebar: #ececec;
+   --sw-surface-base: #ffffff;
+   --sw-surface-raised: #f1f1f1;
+   /* chips/superfícies secundárias sobre cards brancos */
+   /* No claro o menu precisa se destacar da página branca — a superfície elevada
+     faz esse papel, do mesmo jeito que no popover do calendário. */
+   --dropdown-bg: #f1f1f1;
+   --sw-surface-overlay: rgba(255, 255, 255, 0.98);
+   --sw-border: rgba(0, 0, 0, 0.06);
+   --sw-border-strong: rgba(0, 0, 0, 0.1);
+   /* Contraparte clara, também restaurada de cd55bc8. --sw-border-width não
+     tinha override aqui: 1.5px vale para os dois temas. */
+   --sw-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.08);
+   --sw-primary: #4f46e5;
+   --sw-primary-hover: #3d36c0;
+   --sw-primary-soft: rgba(79, 70, 229, 0.08);
+   --sw-primary-border: rgba(79, 70, 229, 0.18);
+   --sw-on-primary: #ffffff;
+   --sw-text-base: #090909;
+   --sw-text-subtle: #404040;
+   /* zinc-600, e não gray-500: a escada do tema escuro é toda zinc (#e4e4e4,
+     #a2a2a2, #727272), e o cinza mais escuro ainda ganha contraste sobre o
+     branco do claro. */
+   --sw-text-muted: #535353;
+   /* Voyager tem a mesma ESTRUTURA do Google Maps — rodovia amarela, água azul,
+     vegetação verde, rótulo escuro — só que numa paleta mais lavada. Comparei
+     os dois lado a lado no navegador: o que falta é saturação, não cor. Daí o
+     1.4, calibrado ao vivo até os verdes e a água chegarem no tom do Google
+     sem estourar o amarelo das rodovias.
+
+     O grayscale(0.2) anterior existia para domar um basemap monocromático e
+     aqui só apagaria as cores que passamos a ter. */
+   --sw-map-filter: saturate(1.4) contrast(1.04) brightness(1.01);
+
+   /* Terminal Colors - Light Mode */
+   --terminal-system: #4f46e5;
+   --terminal-success: #16a34a;
+   --terminal-info: #2563eb;
+   --terminal-warning: #d97706;
+   --terminal-error: #dc2626;
+   --terminal-muted: #727272;
+   --terminal-text: #090909;
+
+   /* Graph Purple Themes - Unified with Dark Mode */
+   --sw-graph-purple-bg: #ffffff;
+   /* Neutral Light */
+   --sw-graph-purple-edge: #818cf8;
+   /* Light Purple */
+
+   /* Senioridade no tema claro: mesmos matizes, escurecidos para ter contraste
+     sobre superfície branca. O amarelo é o que mais muda — #fbbf24 sobre branco
+     não se lê, então vai para o âmbar 700, o mesmo degrau que
+     --sw-status-warning usa aqui. */
+   --sw-nivel-board: #4f5bd5;
+   --sw-nivel-clevel: #2563eb;
+   --sw-nivel-diretor: #0d9488;
+   --sw-nivel-gerente: #16a34a;
+   --sw-nivel-coordenador: #b45309;
+   --sw-nivel-especialista: #535353;
+
+   /* Semantic States */
+   --sw-hover: rgba(9, 9, 9, 0.05);
+   --sw-alert-bg: rgba(239, 68, 68, 0.05);
+   --sw-alert-text: #dc2626;
+
+   /* Status Colors */
+   --sw-status-success: #16a34a;
+   --sw-status-warning: #d97706;
+   --sw-status-danger: #dc2626;
+   --sw-status-info: #2563eb;
+
+   /* Pills no tema claro: fundos saturados escuros + texto branco. O âmbar foge
+     do --sw-status-warning (#d97706 dá só 3.1:1 com branco) e escurece para
+     #b45309; o token de status continua servindo a TEXTO colorido, onde o
+     valor original é o certo. */
+   --pill-neutral-bg: rgba(0, 0, 0, 0.08);
+   --pill-neutral-fg: #090909;
+   --pill-primary-bg: #4f46e5;
+   --pill-primary-fg: #ffffff;
+   --pill-info-bg: #2563eb;
+   --pill-info-fg: #ffffff;
+   --pill-success-bg: #15803d;
+   --pill-success-fg: #ffffff;
+   --pill-warning-bg: #b45309;
+   --pill-warning-fg: #ffffff;
+   --pill-danger-bg: #dc2626;
+   --pill-danger-fg: #ffffff;
+   --pill-purple-bg: #7e22ce;
+   --pill-purple-fg: #ffffff;
+
+   /* GLOBAL SHADOWS - LIGHT MODE */
+   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+   --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.15);
+
+   /* ── SUPERFÍCIES DO CHAT - LIGHT MODE ────────────────────────────────────
+     No claro o chat abandona os véus translúcidos e usa as superfícies opacas
+     do sistema: branco sobre branco não cria degrau visível. */
+   --chat-bg-secondary: var(--sw-surface-raised);
+   --chat-bg-tertiary: var(--sw-surface-base);
+   --chat-console-bg: #f1f1f1;
+   --chat-console-open-bg: #f1f1f1;
+   --chat-grid-color: var(--sw-grid-color);
+   --chat-user-msg-bg: var(--sw-text-base);
+   --chat-user-msg-text: var(--sw-bg);
+   --chat-ai-msg-bg: var(--sw-surface-base);
+   --chat-ai-msg-text: var(--sw-text-base);
+}
+
+* {
+   margin: 0;
+   padding: 0;
+   box-sizing: border-box;
+   font-family: var(--font-primary);
+   appearance: none;
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body {
+   margin: 0;
+   padding: 0;
+   font-family: var(--font-primary);
+   background-color: var(--sw-bg);
+   color: var(--sw-text-base);
+   overflow: hidden;
+   height: 100vh;
+   width: 100vw;
+   min-height: 100vh;
+   min-width: 100vw;
+   transition: background-color var(--transition-fast), color var(--transition-fast);
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+   text-rendering: optimizeLegibility;
+   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+input,
+button,
+select,
+textarea {
+   font-family: inherit;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+   width: 6px;
+   height: 6px;
+}
+
+::-webkit-scrollbar-track {
+   background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+   background: var(--sw-border-strong);
+   border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+   background: var(--sw-text-muted);
+}
+
+/* Animações globais usadas pelos primitivos UI (Spinner, LoadingSkeleton) */
+@keyframes spin {
+   from {
+      transform: rotate(0deg);
+   }
+
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+@keyframes pulse {
+   0% {
+      opacity: 1;
+      transform: scale(1);
+   }
+
+   50% {
+      opacity: 0.6;
+      transform: scale(0.98);
+   }
+
+   100% {
+      opacity: 1;
+      transform: scale(1);
+   }
+}
+
+@keyframes fadeIn {
+   from {
+      opacity: 0;
+      transform: translateY(8px);
+   }
+
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+@keyframes shimmer {
+   0% {
+      background-position: 200% 0;
+   }
+
+   100% {
+      background-position: -200% 0;
+   }
+}
+
+@keyframes slideInRight {
+   from {
+      transform: translateX(30px);
+      opacity: 0;
+   }
+
+   to {
+      transform: translateX(0);
+      opacity: 1;
+   }
+}
+
+/* ── Controles do grafo ───────────────────────────────────────────────────────
+   `.custom-flow-controls` é classe global (o React Flow recebe a string crua),
+   então não pode viver num CSS module. Sem regra nossa, ela herdava o preto
+   padrão da biblioteca — pílula preta sobre canvas preto, sem borda e sem
+   sombra, exatamente como a barra de busca. Sobe um degrau na escada de
+   superfície para ganhar aresta. */
+.custom-flow-controls {
+   /* Cinza elevado (#161616 no escuro): um degrau acima do fundo do mapa. */
+   background: var(--sw-surface-raised) !important;
+   border-radius: var(--radius-lg);
+   overflow: hidden;
+}
+
+/* Tema claro: barra flutuante superior branca (o !important de cima exige o mesmo aqui). */
+[data-theme='light'] .custom-flow-controls {
+   background: #ffffff !important;
+}
+
+
+/* Dentro da barra-pílula do grafo (raio 16px), um controle de canto quase reto
+   briga com a forma que o contém. O gatilho acompanha a curvatura da barra. */
+.custom-flow-controls .modelSelectorTrigger {
+   border-radius: var(--radius-full);
+}
+
+/* ── Normalização de Autofill do Navegador (Chrome / Edge / Safari) ──────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: var(--sw-text-base, #ffffff) !important;
+    caret-color: var(--sw-text-base, #ffffff) !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+    background-color: transparent !important;
+}
+
+[data-theme='light'] input:-webkit-autofill,
+[data-theme='light'] input:-webkit-autofill:hover,
+[data-theme='light'] input:-webkit-autofill:focus,
+[data-theme='light'] textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: #090909 !important;
+    caret-color: #090909 !important;
+}
+/* ── Sem CRM conectado (services/crmConectado.ts) ─────────────────────────
+   O app marca <html data-crm="sem"> quando o usuário não tem conector do
+   Pipedrive: nada de CRM aparece. O logo em Conexões fica (data-crm-sempre),
+   porque é lá que se conecta. */
+html[data-crm="sem"] img[src="/pipedrive.png"]:not([data-crm-sempre]),
+html[data-crm="sem"] img[data-crm-logo]:not([data-crm-sempre]),
+html[data-crm="sem"] [data-crm-only] {
+  display: none !important;
+}
+
+/* ══ Superfícies unificadas ═════════════════════════════════════════════════
+   Único lugar que define o desenho de painéis, cards e abas (ver components/ui/Surface).
+   Dark e light são o MESMO desenho: contorno de 2px, sem preenchimento, sem sombra;
+   só a cor do contorno e do divisor muda com o tema. Fichas, mensagens, cockpit e
+   CRM leem estes tokens em vez de repetir cor por tela e por tema. */
+:root {
+   --ui-border-width: 2px;
+   --ui-border: rgba(255, 255, 255, 0.12);
+   --ui-divider: rgba(255, 255, 255, 0.08);
+   --ui-border-solid: #1f1f1f; /* o contorno sobre o fundo, em cor sólida (anéis de foto não podem ser translúcidos) */
+   --ui-card-bg: transparent; /* no escuro, só o contorno (sem preenchimento); no claro o card é branco */
+   --ui-card-active: var(--sw-surface-raised);
+   --ui-radius-panel: var(--radius-xl);
+   --ui-radius-card: var(--radius-lg);
+   --ui-radius-control: var(--radius-md);
+   /* Cabeçalho translúcido (com blur) que flutua sobre as conversas, em /messages e no cockpit */
+   --msg-header-bg: rgba(0, 0, 0, 0.42);
+   /* Bolhas de mensagem (WhatsApp em /messages e no cockpit): contato em cinza forte, nós em verde */
+   --msg-them-bg: #141414;
+   --msg-them-fg: #f5f5f5;
+   --msg-them-meta: rgba(255, 255, 255, 0.55);
+   --msg-me-bg: #007d39;
+   --msg-me-fg: #ffffff;
+   --msg-me-meta: rgba(255, 255, 255, 0.8);
+   --msg-me-tick: #ffffff;
+}
+
+[data-theme='light'] {
+   /* Cards brancos sobre o canvas cinza (no escuro seguem só com o contorno). */
+   --ui-card-bg: #ffffff;
+   --ui-border-solid: #e6e6e6;
+   --ui-border: rgba(0, 0, 0, 0.1);
+   --ui-divider: rgba(0, 0, 0, 0.08);
+   --ui-card-active: var(--sw-surface-raised);
+   --msg-header-bg: rgba(255, 255, 255, 0.55);
+   --msg-them-bg: #ffffff;
+   --msg-them-fg: #0a0a0a;
+   --msg-them-meta: rgba(0, 0, 0, 0.5);
+   --msg-me-bg: #1cbb58;
+   --msg-me-fg: #ffffff;
+   --msg-me-meta: rgba(255, 255, 255, 0.8);
+   --msg-me-tick: #ffffff;
+}

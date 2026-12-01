@@ -1,0 +1,2697 @@
+/* --- DRAWER --- */
+.drawerWrapper {
+    height: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
+    /* Sem opacidade na transição: o pai (.navShell) é roxo, e o painel
+       esmaecendo deixava o roxo vazar por ele enquanto fechava. */
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    justify-content: flex-start;
+}
+
+.drawerWrapperOpen {
+    width: 360px;
+}
+
+.drawerWrapperClosed {
+    width: 0;
+    pointer-events: none;
+}
+
+/* Painel flutuante (Prospecção: o mapa é o fundo da página inteira). Margem em volta,
+   cantos arredondados, sem fundo nem sombra; o vão em volta deixa o clique passar para o mapa. */
+.drawerFlutuante {
+    padding: var(--space-12) 0 var(--space-12) var(--space-12);
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.drawerFlutuante.drawerWrapperOpen {
+    width: calc(360px + var(--space-12));
+}
+
+.drawerFlutuante .drawerInner,
+:global([data-theme='light']) .drawerFlutuante .drawerInner {
+    height: 100%;
+    border-radius: var(--radius-xl);
+    border-right: none;
+    overflow: hidden;
+    pointer-events: auto;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Escuro: o painel flutuante tem o fundo do sidenav, para ler como o mesmo
+   cromo sobre o mapa. O claro continua sem fundo próprio. */
+:global(:root:not([data-theme='light'])) .drawerFlutuante .drawerInner {
+    background: var(--sw-sidenav-bg);
+}
+
+/* Claro: o mesmo desenho do escuro, com o branco no lugar do cinza do sidenav.
+   O painel inteiro é a superfície; o invólucro da lista não tem margem, fundo
+   nem contorno próprios (no escuro também não). */
+:global([data-theme='light']) .drawerFlutuante .drawerInner {
+    background: var(--sw-surface-base);
+}
+
+:global([data-theme='light']) .drawerFlutuante .drawerListCard:not(.drawerListCardSemCartao) {
+    margin: 0;
+    border: none;
+    background: transparent;
+}
+
+/* Troca de módulo: o painel entra ou sai sem animar (ver Drawer.tsx). */
+.drawerWrapperInstantaneo {
+    transition: none;
+}
+
+/* O canto superior esquerdo é arredondado porque o drawer agora divide o pai
+   (.navShell) com o sidenav, e esse pai carrega o gradiente. O raio abre uma
+   fresta onde o roxo do topo do gradiente aparece por baixo — é o que faz o
+   drawer ler como painel APOIADO no cromo, e não como uma segunda faixa colada
+   nele. Só este canto: os outros três encostam na borda da janela ou no
+   conteúdo, onde não há nada para revelar. */
+.drawerInner {
+    width: 360px;
+    flex-shrink: 0;
+    height: 100%;
+    background: var(--sw-sidebar);
+    border-top-left-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-xl);
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    border-right: var(--sw-border-width) solid var(--sw-border);
+    box-shadow: none;
+}
+
+:global([data-theme='light']) .drawerInner {
+    box-shadow: none;
+}
+
+
+
+/* Espelha .drawerHeader de DrawerHeader.module.css — mesma altura do Header
+   principal, para as bordas inferiores alinharem no topo da tela. */
+.drawerHeader {
+    height: var(--header-height);
+    padding: 0 var(--space-12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: var(--sw-border-width) solid var(--sw-border);
+    gap: var(--space-8);
+}
+
+.drawerTitleWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.drawerTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.drawerTitle {
+    margin: 0;
+    font-size: var(--font-lg);
+    font-weight: var(--weight-medium);
+    color: var(--sw-text-base);
+}
+
+.smartSyncBtn {
+    background: var(--sw-primary-soft);
+    color: var(--sw-primary);
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-fast);
+}
+
+.smartSyncBtn:hover {
+    background: var(--sw-primary);
+    color: var(--sw-text-base);
+}
+
+.backBtn {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.backBtn:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}
+
+.drawerInputWrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: var(--sw-border-width) solid var(--sw-border);
+    transition: var(--transition-fast);
+    flex: 1;
+}
+
+.drawerInputWrapper:focus-within {
+    background: var(--sw-hover);
+    border-color: var(--sw-border-strong);
+}
+
+.drawerInputWrapper:focus-within {
+    border-color: var(--sw-primary);
+}
+
+.inputIcon {
+    color: var(--sw-text-muted);
+    flex-shrink: 0;
+}
+
+.drawerInput {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-base);
+    font-size: var(--font-sm);
+    outline: none;
+    width: 100%;
+}
+
+/* Cartão da lista: o MESMO desenho da ficha da empresa (`.drawerCardContainer`): margem de 10px, raio grande e
+   fundo #161616 (`--sw-surface-raised`). Cabeçalho, busca e abas ficam sobre ele; a área das linhas
+   (`.drawerListFundo`) é mais escura, na cor do fundo geral. */
+.drawerListCard {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    /* Escuro: sem fundo nem margem próprios; o claro tem a regra dele abaixo. */
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+/* Com a ficha da empresa aberta, ela desenha o próprio cartão: o invólucro some. */
+.drawerListCardSemCartao {
+    display: contents;
+}
+
+:global([data-theme='light']) .drawerListCard:not(.drawerListCardSemCartao) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin: 10px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-xl);
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.drawerList {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Área das linhas de uma lista (empresas, fila, leads): mais escura que o cartão, igual ao fundo geral. */
+.drawerListFundo {
+    background: var(--sw-bg);
+    border-radius: var(--radius-lg);
+    margin: 0 10px 10px;
+    padding: var(--space-4) 0;
+}
+
+.drawerLoading {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sw-text-muted);
+    min-height: 200px;
+}
+
+.orgItem {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 4px 0;
+    background: transparent;
+
+    box-shadow: none;
+    position: relative;
+}
+
+.orgItem:hover,
+.selectedOrgItem {
+    background: transparent;
+    box-shadow: none;
+}
+
+.orgItem.noHover:hover {
+    background: transparent;
+    box-shadow: none;
+}
+
+.orgMainInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.orgLogoWrapper {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 1;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orgLogo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-xs);
+    opacity: 1;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orgIcon {
+    color: var(--sw-text-muted);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orgItem:hover .orgIcon,
+.selectedOrgItem .orgIcon {
+    color: var(--sw-text-base);
+}
+
+.orgIdentity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.orgName {
+    font-size: var(--font-base);
+    font-weight: var(--weight-regular);
+    color: var(--sw-text-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 200px;
+}
+
+.selectedOrgItem .orgName {
+    font-weight: var(--weight-regular);
+}
+
+.orgDomain {
+    font-size: var(--font-xs);
+    color: var(--sw-text-muted);
+    font-weight: var(--weight-medium);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orgFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-left: 40px;
+}
+
+/* `.employeeStack` / `.stackedAvatar` saíram daqui junto com a pilha de
+   avatares da aba "Contatos" (ver FocusedOrgView). A pilha do card de empresa
+   continua existindo, mas é do `OrgListItem`, com módulo próprio — os
+   seletores daqui nunca chegaram a casar com ela, porque cada CSS module gera
+   o seu próprio hash de classe. */
+
+.mappedBadge {
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold);
+    background: var(--pill-success-bg);
+    color: var(--pill-success-fg);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    border: none;
+    letter-spacing: 0;
+}
+
+.empCountBadge {
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-muted);
+    margin-left: 8px;
+}
+
+.orgAddress {
+    font-size: var(--font-xs);
+    color: var(--sw-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: capitalize;
+    margin-top: 2px;
+    max-width: 200px;
+    font-weight: var(--weight-regular);
+}
+
+/*
+ * Responsável pela empresa.
+ *
+ * Estava em `--sw-primary` e semibold: o índigo de DESTAQUE do sistema,
+ * gasto no nome do dono da conta, logo abaixo do nome da empresa. Disputava
+ * a primeira olhada com o próprio título do painel — a mesma inversão que já
+ * foi corrigida no cargo do contato. O destaque fica reservado para ação e
+ * estado; aqui é contexto, e contexto é texto de apoio.
+ */
+.focusedOrgOwner {
+    font-size: var(--font-2xs);
+    color: var(--sw-text-subtle);
+    display: flex;
+    align-items: center;
+    margin-top: var(--space-2);
+    font-weight: var(--weight-regular);
+}
+
+.expandToggle {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    margin-left: auto;
+    padding: 4px;
+    border-radius: var(--radius-2xs);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.expandToggle:hover {
+    background: var(--sw-surface-base);
+    color: var(--sw-status-success);
+}
+
+.expandToggle.today {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: #ffffff;
+    background: var(--sw-status-success);
+    border: none;
+    border-radius: var(--radius-full);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: 0;
+}
+
+.expandToggle.today::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--sw-status-success) 30%, transparent);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expandToggle.today:hover {
+    background: var(--sw-status-success);
+    color: #ffffff;
+}
+
+.expandToggle.today:hover::before {
+    opacity: 1;
+}
+
+.expandToggle.overdue {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: #ffffff;
+    background: var(--sw-status-danger);
+    border: none;
+    border-radius: var(--radius-full);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: 0;
+}
+
+.expandToggle.overdue::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--sw-status-danger) 30%, transparent);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expandToggle.overdue:hover {
+    background: var(--sw-status-danger);
+    color: #ffffff;
+}
+
+.expandToggle.overdue:hover::before {
+    opacity: 1;
+}
+
+.expandToggle.noTask {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: #ffffff;
+    background: var(--sw-status-warning);
+    border: none;
+    border-radius: var(--radius-full);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: 0;
+}
+
+.expandToggle.noTask::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--sw-status-warning) 30%, transparent);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expandToggle.noTask:hover {
+    background: var(--sw-status-warning);
+    color: #ffffff;
+}
+
+.expandToggle.noTask:hover::before {
+    opacity: 1;
+}
+
+.expandedOrgItem {
+    background: var(--sw-hover);
+    margin-bottom: 8px !important;
+}
+
+/* Os 2px de topo colavam a barra de abas no rodapé do hero — o nome da
+   empresa e o primeiro rótulo de aba quase se encostavam. */
+.detailsPane {
+
+    border-top: var(--sw-border-width) solid var(--sw-border);
+    padding: var(--space-12) var(--space-24) 0;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.detailsLoading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 0;
+    color: var(--sw-text-muted);
+    font-size: var(--font-xs);
+}
+
+.detailsContent {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* As 3 abas somavam 329px num drawer de 306px e "Negócios" era cortado.
+   Fonte alinhada às demais abas do sistema (--font-xs, como DrawerStageTabs e
+   ChatTabs; aqui estava em --font-sm/17px) e gap menor resolvem sem rolagem.
+
+   Voltou a estourar depois, em 324px, quando a aba "Contatos" passou a
+   carregar uma pilha de avatares que lhe custava 61px — a pilha saiu (ver
+   FocusedOrgView), e com 231px de rótulos o gap pode voltar a respirar.
+
+   ATENÇÃO: o `overflow-x: auto` abaixo tem a barra escondida. Ele salva o
+   layout de quebrar, mas o excesso some sem aviso — foi assim que "Negóc"
+   passou despercebido. Qualquer coisa nova aqui dentro precisa ser medida
+   contra os 306px úteis, não confiada à rolagem. */
+.mainNav {
+    display: flex;
+    gap: var(--space-20);
+
+    border-bottom: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    width: 100%;
+}
+
+.mainNav::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari, Opera */
+}
+
+.mainNavBtn {
+    background: transparent;
+    border: none;
+    padding: var(--space-8) 0;
+    color: var(--sw-text-muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.mainNavBtn:hover {
+    color: var(--sw-text-base);
+}
+
+/* Espelha .mainNavBtn em tamanho e gap — senão a aba ativa muda de largura ao
+   ser selecionada e as vizinhas "pulam". O peso era 500 contra 600 das inativas,
+   ou seja, a aba ativa aparecia mais LEVE que as demais; agora é a mais forte. */
+.mainNavActive {
+    background: transparent;
+    border: none;
+    padding: var(--space-8) 0;
+    color: var(--sw-text-base);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    white-space: nowrap;
+    position: relative;
+    flex-shrink: 0;
+}
+
+/*
+ * Sublinhado da aba ativa. Carrega peso: as inativas também são
+ * `--weight-semibold`, então sem este filete a única diferença seria a cor do
+ * texto — sinal fraco demais para dizer em que aba você está.
+ */
+.mainNavActive::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--sw-primary);
+}
+
+.tabScrollArea {
+    padding-right: 4px;
+}
+
+/* Lists */
+.activityList,
+.personList,
+.dealList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.emptyState {
+    padding: 32px 16px;
+    text-align: center;
+    font-size: var(--font-xs);
+    color: var(--sw-text-muted);
+    background: var(--sw-surface-base);
+    border-radius: var(--radius-sm);
+    border: var(--sw-border-width) solid var(--sw-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.refreshBtn {
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.refreshBtn:hover:not(:disabled) {
+    background: var(--sw-hover);
+    color: var(--sw-primary);
+}
+
+.refreshBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.spin {
+    animation: swSpin 1s linear infinite;
+}
+
+@keyframes swSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.dealOwner {
+    font-size: var(--font-2xs);
+    color: var(--sw-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Activity Items */
+.activityItem {
+    padding: 12px 0;
+    background: transparent;
+    border-bottom: var(--sw-border-width) solid var(--sw-border);
+}
+
+.activityHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.statusDot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.statusDone {
+    background: var(--sw-status-success);
+}
+
+.statusPending {
+    background: var(--sw-status-warning);
+}
+
+.activitySubject {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.activityMeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-4xs);
+    color: var(--sw-text-muted);
+}
+
+/* Person Items */
+.personItem {
+    padding: 10px 0;
+    background: transparent;
+    border-bottom: var(--sw-border-width) solid var(--sw-border);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: none;
+}
+
+.personInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.personIcon {
+    color: var(--sw-text-muted);
+}
+
+.personName {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-medium);
+    color: var(--sw-text-base);
+}
+
+.personRole {
+    font-size: var(--font-4xs);
+    color: var(--sw-text-muted);
+}
+
+.personEmail {
+    font-size: var(--font-4xs);
+    color: var(--sw-primary);
+    padding-left: 20px;
+}
+
+/* Deal Items */
+.dealItem {
+    padding: 12px 14px;
+    background: #000000;
+    border: 2px solid #0c0c0c;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dealItem:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
+}
+
+:global([data-theme='light']) .dealItem {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+:global([data-theme='light']) .dealItem:hover {
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+.dealTitle {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-base);
+    line-height: var(--leading-tight);
+}
+
+.dealMeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+    border-top: var(--sw-border-width) solid var(--sw-border);
+}
+
+.dealValue {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-bold);
+    color: var(--sw-status-success);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dealStatus {
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+}
+
+/* Aplicadas via styles[d.status] em FocusedOrgView — o desfecho do negócio
+   mantém a cor semântica, agora em preenchimento sólido. */
+.open {
+    background: var(--pill-primary-bg);
+    color: var(--pill-primary-fg);
+}
+
+.won {
+    background: var(--pill-success-bg);
+    color: var(--pill-success-fg);
+}
+
+.lost {
+    background: var(--pill-danger-bg);
+    color: var(--pill-danger-fg);
+}
+
+/* Focus Mode Header & View */
+.focusHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.backToListBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 0;
+}
+
+.backToListBtn:hover {
+    color: var(--sw-text-base);
+}
+
+.focusHeaderActions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    gap: 8px;
+    flex-wrap: nowrap;
+    min-width: fit-content;
+}
+
+.moreOptionsBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    line-height: var(--leading-none);
+}
+
+.moreOptionsBtn:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: var(--dropdown-bg);
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 0;
+    min-width: 180px;
+    z-index: 1000;
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-base);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropdownItem:hover {
+    background: var(--sw-hover);
+}
+
+.focusedOrgView {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    overflow-x: hidden;
+    height: 100%;
+}
+
+/*
+ * O hero divide a régua com o painel de detalhes logo abaixo: 24px de cada
+ * lado. Estava em 20, então o logo nascia em x=76 enquanto abas, canais e
+ * avatares nasciam em 80 — 4px de desencontro entre o cabeçalho da empresa e
+ * todo o conteúdo que ele encabeça, e o nome truncava 10px depois da margem
+ * direita de tudo o mais.
+ */
+.focusedOrgHero {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    background: transparent;
+    position: relative;
+}
+
+/* Foto do Google Maps no topo dos detalhes.
+   Arredonda só o canto superior DIREITO, com o mesmo raio do painel principal:
+   é o único canto dela que encosta na área interna. À esquerda ela encontra a
+   borda do Drawer, e embaixo continua no conteúdo. */
+.focusedOrgHeroWithPhoto {
+    background-size: cover;
+    background-position: center;
+    min-height: 200px;
+    animation: heroPhotoFadeIn 0.35s ease;
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: var(--space-20);
+    border-radius: 0 var(--radius-lg) 0 0;
+}
+
+@keyframes heroPhotoFadeIn {
+    from {
+        opacity: 0.4;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.focusedOrgHeroWithPhoto .focusedOrgName {
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.focusedOrgHeroWithPhoto .focusedOrgAddress,
+.focusedOrgHeroWithPhoto .focusedOrgOwner {
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme='light'] .focusedOrgHeroWithPhoto .focusedOrgName {
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme='light'] .focusedOrgHeroWithPhoto .focusedOrgAddress,
+[data-theme='light'] .focusedOrgHeroWithPhoto .focusedOrgOwner {
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Acompanha o raio da foto. É um elemento próprio com `inset: 0`, não um
+   background do mesmo box — sem o raio aqui, ele pintaria um canto quadrado
+   por cima do canto arredondado da foto. */
+.focusedOrgHeroOverlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 var(--radius-lg) 0 0;
+    background:
+        linear-gradient(to top, var(--sw-sidebar) 0%, color-mix(in srgb, var(--sw-sidebar) 70%, transparent) 55%, color-mix(in srgb, var(--sw-sidebar) 20%, transparent) 80%, transparent 100%),
+        linear-gradient(to right, color-mix(in srgb, var(--sw-sidebar) 80%, transparent) 0%, color-mix(in srgb, var(--sw-sidebar) 30%, transparent) 50%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+[data-theme='light'] .focusedOrgHeroOverlay {
+    background:
+        linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 45%, transparent 100%),
+        linear-gradient(to right, rgba(0, 0, 0, 0.3) 0%, transparent 55%);
+}
+
+.focusedOrgLogoWrapper {
+    width: 64px;
+    height: 64px;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.focusedOrgLogo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.focusedOrgIdentity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.focusedOrgName {
+    font-size: var(--font-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-base);
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
+}
+
+.focusedOrgNameEdit {
+    font-size: var(--font-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-base);
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    caret-color: var(--sw-primary);
+    outline: none;
+}
+
+.focusedOrgNameEdit:focus {
+    outline: none;
+    background: transparent;
+    border: none;
+}
+
+.focusedMetaRow {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 2px;
+}
+
+.focusedOrgAddress {
+    font-size: var(--font-2xs);
+    color: var(--sw-text-muted);
+    line-height: var(--leading-normal);
+}
+
+.dealFocusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--pill-primary-bg);
+    border: none;
+    border-radius: var(--radius-full);
+    color: var(--pill-primary-fg);
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+    height: fit-content;
+}
+
+/*
+ * Área de conteúdo das abas do card focado.
+ *
+ * O `padding-right: 4px` estreitava só ESTE bloco: o painel dá 24px de cada
+ * lado, então a régua da esquerda ficava em 24 e a da direita em 28, e o
+ * conteúdo da aba não fechava com a linha das abas logo acima. Quem rola é
+ * `.detailsPane`, não este bloco — a folga de barra de rolagem que aquele
+ * padding imitava nunca foi necessária aqui.
+ *
+ * O respiro sobe para 16px: o sublinhado da aba ativa termina rente ao texto,
+ * e 12px deixavam o primeiro item colado nele.
+ */
+.tabScrollAreaFocus {
+    margin-top: var(--space-16);
+}
+
+/* =========================================== */
+/* Company Details Form Premium Styles         */
+/* =========================================== */
+
+.detailsForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 40px;
+    animation: swSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.icpStatusCard {
+    /* Era branco a 3% com contorno de branco a 6%. Sobre o painel escuro isso
+       e um degrau de superficie; sobre o painel BRANCO do tema claro e nada —
+       o card ficava sem superficie nenhuma, invisivel. As superficies do
+       sistema ja viram com o tema e resolvem os dois casos. */
+    background: var(--sw-surface-base);
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-radius: var(--ui-radius-card);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.icpStatusHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.icpStatusTitle {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.icpProgressBarWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.icpProgressLabel {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--sw-text-base);
+}
+
+.icpProgressBarTrack {
+    height: 6px;
+    background: var(--sw-hover);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.icpProgressBarFill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.formSectionTitle {
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
+    color: var(--sw-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 360px) {
+    .formGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.formGroup label {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-bold);
+    color: var(--sw-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+    transition: color 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.formGroup:focus-within label {
+    color: var(--sw-primary);
+    opacity: 1;
+}
+
+.formInput,
+.formSelect,
+.formTextarea {
+    background: var(--sw-bg);
+    border: var(--sw-border-width) solid var(--sw-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: var(--font-base);
+    color: var(--sw-text-base);
+    outline: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.formInput,
+.formTextarea {
+    cursor: text;
+}
+
+.formSelect {
+    cursor: pointer;
+}
+
+.formInput::placeholder,
+.formTextarea::placeholder {
+    color: var(--sw-text-muted);
+    opacity: 0.6;
+}
+
+.formInput:hover,
+.formSelect:hover,
+.formTextarea:hover {
+    background: var(--sw-hover);
+    border-color: var(--sw-border-strong);
+}
+
+.formInput:focus,
+.formSelect:focus,
+.formSelect.active,
+.formTextarea:focus {
+    background: var(--sw-hover);
+    border-color: var(--sw-primary);
+    box-shadow: 0 0 0 2px var(--sw-primary-soft);
+}
+
+.formInputWithIcon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.formInputIcon {
+    position: absolute;
+    left: 10px;
+    color: var(--sw-text-muted);
+    opacity: 0.4;
+    pointer-events: none;
+    transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.formInputWithIcon:focus-within .formInputIcon {
+    opacity: 1;
+    color: var(--sw-primary);
+}
+
+.formInputWithIcon .formInput {
+    padding-left: 34px;
+    width: 100%;
+}
+
+.formSelect {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: none;
+    padding-right: 8px;
+    cursor: pointer;
+}
+
+.formSelect:hover,
+.formSelect:focus {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 24px;
+}
+
+.formSelect option {
+    background: #181818;
+    color: var(--sw-text-base);
+}
+
+.formTextarea {
+    resize: vertical;
+    min-height: 60px;
+    line-height: var(--leading-normal);
+}
+
+.saveBtn {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius-sm);
+    color: var(--sw-primary);
+    padding: 10px 16px;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-top: 16px;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.saveBtn:hover:not(:disabled) {
+    background: var(--sw-primary);
+    border-color: var(--sw-primary);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.saveBtn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.saveBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--sw-text-muted);
+    box-shadow: none;
+    transform: none;
+}
+
+/* Painel da ficha: contêiner com borda de 2px e raio xl */
+.drawerCardContainer {
+    flex: 1;
+    min-height: 0;
+    margin: 10px;
+    border: 2px solid #161616;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #161616;
+    --pilha-fotos-anel: #161616; /* anel da pilha de fotos de contatos e do "+" */
+    box-sizing: border-box;
+}
+
+:global([data-theme='light']) .drawerCardContainer {
+    border-color: rgba(0, 0, 0, 0.1);
+    background: var(--sw-surface-base);
+    /* Anel das fotos de contatos (e do "+") ao lado de "Revalidar": o contorno, em cor sólida. */
+    --pilha-fotos-anel: #e6e6e6;
+}
+
+/* Abas de Navegação do Drawer */
+.drawerNav {
+    display: flex;
+    align-items: center;
+    background: var(--sw-surface-base);
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    margin: 0 var(--space-12) var(--space-12);
+    gap: var(--space-6);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.drawerNav::-webkit-scrollbar {
+    display: none;
+}
+
+:global([data-theme='light']) .drawerNav {
+    background: transparent;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.drawerNavBtn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 var(--space-10);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--sw-text-muted);
+    font-family: inherit;
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+}
+
+.drawerNavBtn:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}
+
+.drawerNavBtnActive {
+    color: var(--sw-text-base) !important;
+    background: var(--sw-surface-raised) !important;
+    font-weight: var(--weight-semibold);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+:global([data-theme='light']) .drawerNavBtnActive {
+    color: #181818 !important;
+    background: var(--sw-surface-raised) !important;
+    box-shadow: none;
+}
+
+.drawerTabBadge {
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: var(--sw-surface-base);
+    color: var(--sw-text-muted);
+}
+
+:global([data-theme='light']) .drawerTabBadge {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.drawerNavBtnActive .drawerTabBadge {
+    background: var(--sw-surface-base);
+    color: var(--sw-text-base);
+}
+
+:global([data-theme='light']) .drawerNavBtnActive .drawerTabBadge {
+    background: #f4f4f4;
+    color: #181818;
+}
+
+/* Hero do Drawer — mesmo recuo horizontal (16px) da barra de cima */
+.drawerHero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) 16px 16px;
+    background: transparent;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+}
+
+
+
+
+.drawerLogoWrapper {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.drawerIdentity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+}
+
+.drawerNameRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.drawerOrgName {
+    font-size: var(--font-lg);
+    font-weight: var(--weight-bold);
+    color: var(--sw-text-base);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.01em;
+    min-width: 0;
+}
+
+:global([data-theme='light']) .drawerOrgName {
+    color: var(--sw-text-base);
+    text-shadow: none;
+}
+
+.drawerNameEdit {
+    font-size: var(--font-lg);
+    font-weight: var(--weight-bold);
+    color: var(--sw-text-base);
+    margin: 0;
+    letter-spacing: -0.01em;
+    line-height: var(--leading-tight);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--sw-primary);
+    padding: 0;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    caret-color: var(--sw-primary);
+    outline: none;
+}
+
+.linkedinIconLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0.85;
+}
+
+.linkedinIconLink:hover {
+    transform: scale(1.1);
+    opacity: 1;
+}
+
+.drawerBadgeRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+}
+
+.drawerMetaRow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+}
+
+.drawerOrgAddress,
+.drawerOrgOwner {
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-regular);
+    color: var(--sw-text-muted);
+    line-height: var(--leading-normal);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.drawerMetaIcon {
+    flex-shrink: 0;
+    width: 12px;
+    color: var(--sw-text-subtle);
+}
+
+.drawerMetaText {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+}
+
+:global([data-theme='light']) .drawerOrgAddress,
+:global([data-theme='light']) .drawerOrgOwner {
+    color: var(--sw-text-muted);
+    text-shadow: none;
+}
+
+:global([data-theme='light']) .drawerMetaIcon {
+    color: var(--sw-text-subtle);
+}
+
+/* Painel de Conteúdo das Abas */
+.drawerTabContent {
+    flex: 1;
+    /* Fundo no tom da sidebar e cards um degrau mais claros (no claro os cards já são brancos/contorno). */
+    background: var(--sw-sidebar);
+    border-radius: var(--radius-lg);
+    --drawer-card-bg: #161616;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    /* Rola, mas sem barra visível: os cards ficam a 12px das duas bordas, iguais
+       à barra de abas, sem calha reservada. */
+    scrollbar-width: none;
+}
+
+/* No claro a aba fica como era: sem fundo próprio nem raio. */
+:global([data-theme='light']) .drawerTabContent {
+    background: transparent;
+    border-radius: 0;
+}
+
+.drawerTabContent::-webkit-scrollbar {
+    display: none;
+}
+
+.drawerInfoPane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.searchFieldsBox {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--sw-surface-base);
+    border: none;
+    border-radius: var(--ui-radius-card);
+    padding: 0 var(--space-12);
+    height: 38px;
+    box-sizing: border-box;
+    outline: 2px solid transparent;
+    transition: outline-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.searchFieldsBox:hover {
+    background: var(--sw-hover);
+}
+
+.searchFieldsBox:focus-within {
+    background: var(--sw-surface-base);
+    outline-color: var(--sw-primary-border);
+    box-shadow: none;
+}
+
+.searchFieldsIcon {
+    color: var(--sw-text-subtle);
+    margin-right: var(--space-8);
+    flex-shrink: 0;
+}
+
+.searchFieldsInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--sw-text-base);
+    font-size: var(--font-xs);
+    font-family: inherit;
+    font-weight: var(--weight-regular);
+    width: 100%;
+}
+
+:global([data-theme='light']) .searchFieldsInput {
+    color: var(--sw-text-base);
+}
+
+.searchFieldsInput::placeholder {
+    color: var(--sw-text-subtle);
+}
+
+/* ── CARDS DE DETALHES (Escada de Superfícies do Login: var(--sw-surface-base)) ── */
+.drawerInfoCard {
+    background: var(--drawer-card-bg, var(--sw-surface-base));
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: var(--space-12) var(--space-14);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    overflow: visible;
+    position: relative;
+    box-sizing: border-box;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerUnifiedCard {
+    background: var(--drawer-card-bg, var(--sw-surface-base));
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: var(--space-14);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+    overflow: visible;
+    position: relative;
+    box-sizing: border-box;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerSection {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.sectionDivider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 4px 0;
+    width: 100%;
+}
+
+:global([data-theme='light']) .sectionDivider {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+.drawerInfoCardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sw-text-muted, #a1a1a1);
+    padding: 0 2px;
+    background: transparent;
+    border: none !important;
+}
+
+:global([data-theme='light']) .drawerInfoCardHeader {
+    background: transparent;
+    color: #404040;
+    border: none !important;
+}
+
+.drawerInfoCardBody {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+}
+
+:global([data-theme='light']) .drawerInfoCardBody {
+    background: transparent;
+}
+
+.fieldRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    border: none !important;
+    background: transparent;
+    width: 100%;
+    min-height: 28px;
+    box-sizing: border-box;
+}
+
+.fieldRow:hover {
+    background: transparent !important;
+}
+
+:global([data-theme='light']) .fieldRow:hover {
+    background: transparent !important;
+}
+
+.fieldLeft {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.fieldIcon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #727272;
+    flex-shrink: 0;
+}
+
+:global([data-theme='light']) .fieldIcon {
+    color: #535353;
+}
+
+.fieldIcon img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+}
+
+.fieldLabel {
+    color: var(--sw-text-muted, #727272);
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:global([data-theme='light']) .fieldLabel {
+    color: #404040;
+}
+
+.fieldValue {
+    color: var(--sw-text-base, #ffffff);
+    text-align: right;
+    font-weight: 500;
+    font-size: var(--font-xs);
+    line-height: 1.25;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+    flex: 1;
+    min-width: 0;
+}
+
+.fieldEllipsisText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    text-align: right;
+}
+
+:global([data-theme='light']) .fieldValue {
+    color: #171717;
+}
+
+/* ── Botões de Ação Auxiliares (Estilo Canais da Empresa) ── */
+.channelCopyBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: transparent;
+    border: none;
+    color: #727272;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 0;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.channelCopyBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #d4d4d4;
+}
+
+:global([data-theme='light']) .channelCopyBtn {
+    color: #727272;
+}
+
+:global([data-theme='light']) .channelCopyBtn:hover {
+    background: #e4e4e4;
+    color: #090909;
+}
+
+.copiedIcon {
+    color: var(--sw-status-success) !important;
+}
+
+.channelBrandIcon {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.receitaFederalIcon {
+    width: 17px;
+    height: 17px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: block;
+}
+
+
+.fieldRowStacked {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none !important;
+    background: transparent;
+    transition: background-color 0.15s ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.fieldRowStacked:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+:global([data-theme='light']) .fieldRowStacked:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.fieldValueStacked {
+    color: var(--sw-text-muted, #a2a2a2);
+    text-align: left;
+    font-size: var(--font-3xs);
+    line-height: 1.45;
+    word-break: break-word;
+    padding-left: 28px;
+}
+
+:global([data-theme='light']) .fieldValueStacked {
+    color: #404040;
+}
+
+/* Painel de Contatos */
+.drawerPersonsPane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Painel de Negócios */
+.drawerDealsPane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.drawerDealsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.drawerDealCard {
+    padding: var(--space-12) var(--space-14);
+    border-radius: var(--ui-radius-card);
+    background: var(--drawer-card-bg, var(--sw-surface-base));
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawerDealCard:hover {    background: var(--sw-hover);
+    transform: translateY(-1px);
+}
+
+.drawerDealTitle {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-regular, 400);
+    color: var(--sw-text-base);
+}
+
+:global([data-theme='light']) .drawerDealTitle {
+    color: var(--sw-text-base);
+}
+
+.drawerDealMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--font-2xs);
+}
+
+.drawerDealValue {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--sw-text-muted);
+    font-weight: var(--weight-medium);
+}
+
+.drawerDealValuePositive {
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+:global([data-theme='light']) .drawerDealValuePositive {
+    color: var(--sw-status-success);
+}
+
+.drawerDealStatus {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-3xs);
+    font-weight: var(--weight-semibold);
+    text-transform: capitalize;
+}
+
+.drawerDealStatus.won {
+    background: color-mix(in srgb, var(--sw-status-success) 15%, transparent);
+    color: var(--sw-status-success);
+}
+
+.drawerDealStatus.lost {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.drawerDealStatus.open {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+}
+
+/* ── TopBar e Ações Unificadas do Drawer ──
+   Dentro do .drawerCardContainer: o voltar começa no mesmo recuo (16px) do
+   logo do hero; à direita, 10px compensam o respiro interno dos botões de 28px. */
+.drawerTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 0 16px;
+    background: transparent;
+    flex-shrink: 0;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    gap: 8px;
+}
+
+.backToListBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-muted, #727272);
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease;
+    padding: 0;
+    user-select: none;
+}
+
+.backToListBtn:hover {
+    color: var(--sw-text-base, #ffffff);
+}
+
+:global([data-theme='light']) .backToListBtn:hover {
+    color: #000000;
+}
+
+.focusHeaderActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.refreshBtn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--sw-text-muted, #727272);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.refreshBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sw-text-base, #ffffff);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme='light']) .refreshBtn:hover {
+    background: #f4f4f4;
+    color: #090909;
+    border-color: #e4e4e4;
+}
+
+.spin {
+    animation: spinAnim 1s linear infinite;
+}
+
+@keyframes spinAnim {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ── Seletor de Etapa no Card de Resumo ── */
+.stageSelectorWrapper {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    z-index: 20;
+}
+
+.stageChangeBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    background: transparent;
+    border: none;
+    color: var(--sw-text-base, #ffffff);
+    font-size: var(--font-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.stageChangeBtn:hover {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--sw-primary, #6366f1);
+}
+
+:global([data-theme='light']) .stageChangeBtn {
+    background: transparent;
+    border: none;
+    color: #090909;
+}
+
+.stageIndicatorDot {
+    display: none;
+}
+
+.stageChevron {
+    color: var(--sw-text-muted, #727272);
+    transition: transform 0.15s ease;
+}
+
+.stageChangeBtn:hover .stageChevron {
+    color: currentColor;
+}
+
+/* ── Botões de Ação de Detalhes e Oportunidades ── */
+.editCardBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #727272;
+    font-size: var(--font-3xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.editCardBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+:global([data-theme='light']) .editCardBtn {
+    background: transparent;
+    border: none;
+    color: #727272;
+}
+
+:global([data-theme='light']) .editCardBtn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #090909;
+}
+
+/* ── Edição Inline de Valor e Orçamento ── */
+.valueDisplayBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 5px;
+    color: var(--sw-text-base, #ffffff);
+    font-size: var(--font-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.valueDisplayBtn:hover {
+    color: var(--sw-text-base);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+:global([data-theme='light']) .valueDisplayBtn:hover {
+    color: #000000;
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.valueDisplayBtnPositive {
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+.valueDisplayBtnPositive:hover {
+    color: var(--sw-status-success, var(--sw-status-success));
+    background: color-mix(in srgb, var(--sw-status-success) 8%, transparent);
+}
+
+:global([data-theme='light']) .valueDisplayBtnPositive {
+    color: var(--sw-status-success);
+}
+
+:global([data-theme='light']) .valueDisplayBtnPositive:hover {
+    color: var(--sw-status-success);
+    background: color-mix(in srgb, var(--sw-status-success) 8%, transparent);
+}
+
+.valueEditIcon {
+    opacity: 0.5;
+    transition: opacity 0.15s ease;
+}
+
+.valueDisplayBtn:hover .valueEditIcon {
+    opacity: 1;
+}
+
+.inlineValueRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+}
+
+.inlineCurrencyPrefix {
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    color: var(--sw-text-muted);
+    user-select: none;
+    margin-right: -2px;
+}
+
+.inlineCurrencyPrefixPositive {
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+:global([data-theme='light']) .inlineCurrencyPrefixPositive {
+    color: var(--sw-status-success);
+}
+
+.inlineValueInput {
+    width: 120px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    color: var(--sw-text-base, #ffffff);
+    font-size: var(--font-xs);
+    font-weight: 500;
+    padding: 0 6px;
+    outline: none;
+    text-align: right;
+    font-family: inherit;
+    -moz-appearance: textfield;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.inlineValueInputPositive {
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+:global([data-theme='light']) .inlineValueInputPositive {
+    color: var(--sw-status-success);
+}
+
+.inlineValueInput::-webkit-outer-spin-button,
+.inlineValueInput::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.inlineValueInput:focus {
+    border-color: var(--sw-sidenav-bg, #4f46e5);
+    box-shadow: none;
+}
+
+:global([data-theme='light']) .inlineValueInput {
+    background: #f4f4f4;
+    border: 2px solid transparent;
+    color: #090909;
+}
+
+:global([data-theme='light']) .inlineValueInput:focus {
+    background: #ffffff;
+    border-color: var(--sw-sidenav-bg, #4f46e5);
+    box-shadow: none;
+}
+
+.inlineValueSaveBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    color: var(--sw-text-muted, #727272);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.inlineValueSaveBtn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sw-status-success);
+    border-color: transparent;
+}
+
+.inlineValueSaveBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+:global([data-theme='light']) .inlineValueSaveBtn {
+    background: transparent;
+    color: #727272;
+    border: 1px solid transparent;
+}
+
+:global([data-theme='light']) .inlineValueSaveBtn:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--sw-status-success);
+}
+
+.inlineValueCancelBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    color: var(--sw-text-muted, #727272);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.inlineValueCancelBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sw-text-base, #ffffff);
+}
+
+:global([data-theme='light']) .inlineValueCancelBtn {
+    color: #727272;
+}
+
+:global([data-theme='light']) .inlineValueCancelBtn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #090909;
+}
+
+.budgetAttachBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    background: var(--sw-sidenav-bg, #4f46e5);
+    border: none !important;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    margin-left: auto;
+    box-shadow: none !important;
+}
+
+.budgetAttachBtn:hover {
+    background: #4338ca;
+    color: #ffffff;
+    border: none !important;
+}
+
+:global([data-theme='light']) .budgetAttachBtn {
+    background: var(--sw-sidenav-bg, #4f46e5);
+    border: none !important;
+    color: #ffffff;
+    box-shadow: none !important;
+}
+
+:global([data-theme='light']) .budgetAttachBtn:hover {
+    background: #4338ca;
+    color: #ffffff;
+    border: none !important;
+}
+
+.budgetAttachBtn:active {
+    transform: translateY(1px);
+}
+
+.mapsDirectLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: transparent;
+    border: none;
+    color: #727272;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 0;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.mapsDirectLink:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #d4d4d4;
+}
+
+:global([data-theme='light']) .mapsDirectLink {
+    color: #727272;
+}
+
+:global([data-theme='light']) .mapsDirectLink:hover {
+    background: #e4e4e4;
+    color: #090909;
+}
+
+.fieldValueLink {
+    color: var(--sw-text-base, #ffffff);
+    text-decoration: none;
+    font-size: var(--font-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    transition: color 0.15s ease;
+}
+
+.fieldValueLink:hover {
+    color: #38bdf8;
+}
+
+:global([data-theme='light']) .fieldValueLink {
+    color: #090909;
+}
+
+:global([data-theme='light']) .fieldValueLink:hover {
+    color: #0284c7;
+}
+
+.dealsPaneHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding: 0 4px;
+}
+
+.dealsSectionTitle {
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #737373;
+}
+
+:global([data-theme='light']) .dealsSectionTitle {
+    color: #535353;
+}
+
+.iconOnlyPlusBtn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--sw-text-muted, #727272);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.iconOnlyPlusBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--sw-text-base, #ffffff);
+}
+
+:global([data-theme='light']) .iconOnlyPlusBtn:hover {
+    background: #f4f4f4;
+    color: #090909;
+}
+
+/* Tema claro: os cards da ficha são só contorno (2px), sem preenchimento nem sombra. */
+:global([data-theme='light']) .drawerInfoCard,
+:global([data-theme='light']) .drawerUnifiedCard,
+:global([data-theme='light']) .drawerDealCard,
+:global([data-theme='light']) .searchFieldsBox {
+    background: transparent;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    box-shadow: none;
+}
+
+:global([data-theme='light']) .drawerDealCard:hover {
+    background: transparent;
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+:global([data-theme='light']) .searchFieldsBox:focus-within {
+    outline-color: var(--sw-primary-border);
+    box-shadow: none;
+}
+
+/* Cards de canais e de contato do ContactList (compartilhado com a prospecção, que mantém o dele):
+   dentro da ficha, no escuro, um degrau mais claros que o fundo da aba. */
+.drawerTabContent :global([class*='__genericChannels']:not([class*='__genericChannelsList'])),
+.drawerTabContent :global([class*='__contactRow']) {
+    background: var(--drawer-card-bg);
+    --avatar-empilhado-borda: var(--drawer-card-bg);
+}
+
+/* Cards de contato do ContactList (compartilhado com a prospecção, que mantém o cinza
+   dele): dentro da ficha, no claro, também só contorno. */
+:global([data-theme='light']) .drawerCardContainer :global([class*='__genericChannels']:not([class*='__genericChannelsList'])),
+:global([data-theme='light']) .drawerCardContainer :global([class*='__contactRow']) {
+    background: transparent;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    box-shadow: none;
+}
+
+/* Empresa sem logo (sem CNPJ): o espaço some */
+.drawerLogoWrapper:empty { display: none; }
+
+/* --- LISTAS DOS PAINÉIS COM O DESENHO DA COLUNA DE ETAPA DO CRM -------------
+   Vale para todo painel que usa .drawerListFundo: empresas (CRM), fila de
+   Tarefas e leads da Prospecção. Igual ao quadro (CrmBoardView): a lista é uma
+   faixa levemente tingida e arredondada; no escuro o item NÃO tem fundo (fica
+   sobre a faixa e só ganha tom no hover), no claro é um cartão branco. 8px de vão. */
+.drawerListFundo {
+    background: color-mix(in srgb, var(--sw-text-base) 3%, var(--sw-sidebar));
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    gap: var(--space-8);
+}
+
+/* Claro: o painel segue branco com contorno; só a área que guarda os cards leva o cinza da
+   coluna de etapa do CRM, e os cards são brancos por cima. */
+:global([data-theme='light']) .drawerListFundo {
+    background: rgba(0, 0, 0, 0.035);
+}
+
+.drawerListFundo > div[class*="orgItem"] {
+    margin: 0;
+    padding: var(--space-10) var(--space-12);
+    flex-shrink: 0;
+    background: transparent;
+    border-radius: var(--ui-radius-card);
+    --org-avatar-border: color-mix(in srgb, var(--sw-text-base) 3%, var(--sw-sidebar));
+    box-shadow: none;
+}
+
+.drawerListFundo > div[class*="orgItem"]:hover {
+    background: color-mix(in srgb, var(--sw-text-base) 4%, transparent);
+    --org-avatar-hover-border: color-mix(in srgb, var(--sw-text-base) 7%, var(--sw-sidebar));
+    transform: translateY(-1px);
+    box-shadow: none;
+}
+
+.drawerListFundo > div[class*="selectedOrgItem"],
+.drawerListFundo > div[class*="dealItemSelecionado"],
+.drawerListFundo > div[class*="itemLeadMarcado"] {
+    background: color-mix(in srgb, var(--sw-text-base) 8%, transparent);
+}
+
+:global([data-theme='light']) .drawerListFundo > div[class*="orgItem"] {
+    background: #ffffff;
+    --org-avatar-border: #ffffff;
+}
+
+:global([data-theme='light']) .drawerListFundo > div[class*="orgItem"]:hover {
+    background: #fafafa;
+    --org-avatar-hover-border: #fafafa;
+}
+
+:global([data-theme='light']) .drawerListFundo > div[class*="selectedOrgItem"],
+:global([data-theme='light']) .drawerListFundo > div[class*="dealItemSelecionado"],
+:global([data-theme='light']) .drawerListFundo > div[class*="itemLeadMarcado"] {
+    background: color-mix(in srgb, var(--sw-text-base) 6%, #ffffff);
+}

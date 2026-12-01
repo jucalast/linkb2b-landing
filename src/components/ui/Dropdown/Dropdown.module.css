@@ -1,0 +1,315 @@
+.dropdownContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dropdownContainer.open {
+  z-index: 1000;
+}
+
+/* ── Trigger Circular / Ícone Simples ── */
+.triggerBtn {
+  background: transparent;
+  border: none;
+  color: var(--sw-text-muted);
+  cursor: pointer;
+  padding: var(--space-8);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+.triggerBtn:hover {
+  background: var(--sw-hover);
+  color: var(--sw-text-base);
+}
+
+.triggerBtn.active {
+  background: var(--sw-hover);
+  color: var(--sw-text-base);
+}
+
+/* ── Trigger Estruturado em Formato de Botão (Padrão CRM / Filtros) ── */
+.buttonTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  background: var(--sw-surface-base);
+  border: var(--sw-border-width) solid var(--sw-border);
+  border-radius: var(--radius-sm);
+  color: var(--sw-text-base);
+  font-family: var(--font-primary);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast) ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.buttonTrigger:hover:not(:disabled) {
+  background: var(--sw-hover);
+  border-color: var(--sw-border-strong);
+}
+
+.buttonTrigger.active {
+  background: var(--sw-hover);
+  border-color: var(--sw-primary);
+}
+
+.buttonTrigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.buttonTriggerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sw-text-muted);
+}
+
+.buttonTrigger:hover .buttonTriggerIcon,
+.buttonTrigger.active .buttonTriggerIcon {
+  color: var(--sw-text-base);
+}
+
+.buttonTriggerLabel {
+  display: inline-flex;
+  align-items: center;
+}
+
+.buttonTriggerBadge {
+  background: var(--sw-primary-soft);
+  color: var(--sw-primary);
+  font-size: var(--font-4xs);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+}
+
+.buttonTriggerChevron {
+  color: var(--sw-text-muted);
+  transition: transform var(--transition-fast) ease;
+  margin-left: 2px;
+}
+
+.buttonTrigger.active .buttonTriggerChevron,
+.chevronOpen {
+  transform: rotate(180deg);
+  color: var(--sw-primary);
+}
+
+/* ── Trigger Customizado ── */
+.customTriggerBtn {
+  background: transparent;
+  border: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  border-radius: inherit;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.customTriggerBtn:hover {
+  background: transparent;
+}
+
+.customTriggerBtn.active {
+  background: transparent;
+}
+
+/* ── Menu Popover ── */
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  margin-top: var(--space-6);
+  background: var(--dropdown-bg);
+  border: var(--sw-border-width) solid var(--sw-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sw-shadow);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  z-index: 500;
+  animation: dropdownFadeIn var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.dropdownMenu.right {
+  right: 0;
+  transform-origin: top right;
+}
+
+.dropdownMenu.left {
+  left: 0;
+  transform-origin: top left;
+}
+
+.dropdownMenu.up {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: var(--space-6);
+  animation-name: dropupFadeIn;
+}
+
+.dropdownMenu.up.right {
+  transform-origin: bottom right;
+}
+
+.dropdownMenu.up.left {
+  transform-origin: bottom left;
+}
+
+/* ── Itens do Menu ── */
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: none;
+  background: transparent;
+  color: var(--sw-text-base);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.dropdownItem:hover:not(.itemDisabled) {
+  background: var(--sw-hover);
+}
+
+.dropdownItem.danger {
+  color: var(--sw-status-danger);
+}
+
+.dropdownItem.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.itemDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.itemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.itemLabel {
+  white-space: nowrap;
+  flex: 1;
+}
+
+/* ── Estilos de Checkbox em Itens ── */
+.itemCheckboxRow {
+  cursor: pointer;
+}
+
+.checkboxIconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.checkboxChecked {
+  color: var(--sw-primary);
+}
+
+.checkboxUnchecked {
+  color: var(--sw-text-muted);
+}
+
+.dropdownItem:hover .checkboxUnchecked {
+  color: var(--sw-text-base);
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropupFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── LIGHT MODE SUPPORT ── */
+:global([data-theme='light']) .triggerBtn {
+  color: var(--sw-text-muted) !important;
+}
+
+:global([data-theme='light']) .triggerBtn:hover,
+:global([data-theme='light']) .triggerBtn.active {
+  background: var(--sw-hover) !important;
+  color: var(--sw-text-base) !important;
+}
+
+:global([data-theme='light']) .buttonTrigger {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+:global([data-theme='light']) .buttonTrigger:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+:global([data-theme='light']) .dropdownMenu {
+  border-color: var(--sw-border-strong) !important;
+  box-shadow: var(--sw-shadow) !important;
+}
+
+:global([data-theme='light']) .dropdownItem {
+  color: var(--sw-text-base) !important;
+}
+
+:global([data-theme='light']) .dropdownItem:hover:not(.itemDisabled) {
+  background: var(--sw-hover) !important;
+  color: var(--sw-text-base) !important;
+}
+
+:global([data-theme='light']) .dropdownItem.danger {
+  color: var(--sw-status-danger) !important;
+}
+
+:global([data-theme='light']) .dropdownItem.danger:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+}

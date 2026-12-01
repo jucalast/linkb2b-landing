@@ -1,0 +1,372 @@
+/* --- SIDEBAR (SOFTWARE STYLE) --- */
+.sidenav {
+    position: relative;
+    height: 100%;
+    flex-shrink: 0;
+    width: 56px;
+    background: var(--sw-sidenav-bg, #4f46e5);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 var(--space-20) 0;
+    gap: 8px;
+    border-right: var(--sw-border-width) solid var(--sw-border);
+    z-index: 1000;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color var(--transition-fast);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.sidenav:hover {
+    width: 200px;
+}
+
+:global([data-theme="light"]) .sidenav {
+    background: var(--sw-sidenav-bg, #4f46e5);
+}
+
+.navIcon,
+.navIconWrapper {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    color: var(--sw-on-primary);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    background: transparent;
+    /* Item inset (6px de cada lado) para o hover/ativo ter cantos arredondados. */
+    width: calc(100% - 12px);
+    margin: 0 6px;
+    border-radius: var(--ui-radius-card);
+}
+
+/* Mantém o ícone centralizado nos 56px do sidenav recolhido (56 - 12 = 44). */
+.navIcon .iconContainer,
+.navIconWrapper .iconContainer {
+    width: 44px;
+}
+
+/* Realce de hover na SideNav */
+.navIcon:hover,
+.navIconWrapper:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+:global([data-theme="light"]) .navIcon:hover,
+:global([data-theme="light"]) .navIconWrapper:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.iconContainer {
+    width: 56px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* Estado ativo do menu na SideNav */
+.navIconActive {
+    color: #ffffff !important;
+    background: #161616 !important;
+    box-shadow: none;
+}
+
+.navIconActive:hover {
+    background: #161616 !important;
+}
+
+.iconSide {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.label {
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-medium);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+.brandName {
+    color: #ffffff;
+}
+
+/* Branco nos dois temas: a barra lateral é escura/roxa também no claro, e `inherit`
+   deixava o nome preto (ilegível) no tema claro. */
+:global([data-theme='dark']) .brandName,
+:global([data-theme='light']) .brandName {
+    color: #ffffff;
+}
+
+.sidenav:hover .label {
+    opacity: 1;
+    transition-delay: 0.1s;
+    pointer-events: auto;
+}
+
+.tasksBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sw-status-success);
+    font-size: var(--font-sm);
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.tasksCount {
+    line-height: var(--leading-none);
+}
+
+.tasksRow {
+    position: relative;
+}
+
+.sidenav:not(:hover) .tasksNumber {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Grupo inferior (Tema / Preferências). Antes usava utilities do Tailwind
+   ("mt-auto flex flex-col w-full") que NÃO são geradas neste projeto: o
+   computed style saía display:block, margin-top:0 e largura 127px vinda do
+   conteúdo. Resultado — os dois itens transbordavam os 56px recolhidos e,
+   expandidos, ficavam mais estreitos que os demais. */
+.navBottomGroup {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    color: var(--sw-on-primary);
+    margin-bottom: var(--space-16);
+}
+
+.headerLogoWrapper {
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    color: var(--sw-on-primary);
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Nome da empresa no card do usuário: abre a página da empresa. */
+.companyLink {
+    border: none;
+    background: none;
+    padding: 0;
+    margin-top: 2px;
+    max-width: 100%;
+    font: inherit;
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-medium);
+    color: var(--sw-text-subtle);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.companyLink:hover,
+.companyLinkActive {
+    color: var(--sw-primary);
+}
+
+.companyLink:hover {
+    text-decoration: underline;
+}
+
+.logoutBtn {
+    cursor: pointer;
+    color: var(--sw-text-muted, #a2a2a2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-2xs, 4px);
+    transition: color var(--transition-fast), background var(--transition-fast);
+    flex-shrink: 0;
+}
+
+:global([data-theme="light"]) .logoutBtn {
+    color: #535353;
+}
+
+.logoutBtn:hover {
+    color: var(--sw-status-danger, #ef4444) !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+}
+
+:global([data-theme="light"]) .logoutBtn:hover {
+    color: #dc2626 !important;
+    background: rgba(220, 38, 38, 0.1) !important;
+}
+
+/* Aba que "sai de baixo" do card de perfil, como a lingueta de uma pasta.
+   Só a faixa inferior (~28px) fica visível; o resto some atrás do card. */
+.reportTab {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--space-6);
+    position: absolute;
+    top: 0;
+    right: 6px;
+    width: calc(100% - 56px);
+    height: calc(100% + 28px);
+    padding-bottom: var(--space-6);
+    border-radius: var(--ui-radius-card);
+    background-color: rgba(255, 255, 255, 0.12);
+    transition: background-color var(--transition-fast);
+    z-index: 1;
+    cursor: pointer;
+}
+
+/* Rótulo da aba. Sem ele a lingueta era só um ícone solto sobre uma barra roxa —
+   ninguém adivinha que abre o relatório. Aparece junto com os demais rótulos. */
+.reportTabLabel {
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sw-on-primary);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    white-space: nowrap;
+}
+
+.sidenav:hover .reportTabLabel {
+    opacity: 0.95;
+    transition-delay: 0.1s;
+}
+
+/* O card precisa se destacar do gradiente do topo do sidenav.
+   --sw-sidebar resolve os dois temas de uma vez: #131313 no escuro (mais escuro
+   que o gradiente arroxeado) e #ffffff no claro. Antes era #131313 cravado, o que
+   pintava uma caixa preta sobre o sidebar branco no tema claro. */
+.profileInner {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 12px);
+    margin: 0 6px;
+    border-radius: var(--ui-radius-card);
+    padding: 4px 0 8px 0;
+    overflow: hidden;
+    background-color: var(--sw-sidebar);
+    border: var(--sw-border-width) solid var(--sw-border);
+    position: relative;
+    z-index: 2;
+}
+
+/* Barra aberta (hover): no escuro o card do usuário fica preto, como as colunas do CRM. Recolhida, segue a cor da barra. */
+.sidenav:hover .profileInner {
+    background-color: #161616;
+    --pipedrive-anel: #161616; /* anel do selo do Pipedrive acompanha o card */
+}
+
+:global([data-theme='light']) .sidenav:hover .profileInner {
+    /* Claro: card branco (perfil + contagem), não o cinza do painel. */
+    background-color: var(--sw-surface-base);
+    --pipedrive-anel: var(--sw-surface-base);
+}
+
+/* Barra recolhida: o anel do selo do Pipedrive no avatar acompanha o fundo da barra. */
+.sidenav:not(:hover) .profileInner {
+    --pipedrive-anel: var(--sw-sidenav-bg, #4f46e5);
+}
+
+/* Barra recolhida no claro: o card do usuário (avatar + contagem de tarefas) sem fundo
+   e sem contorno, como no escuro — só aparece como card quando a barra abre. */
+:global([data-theme='light']) .sidenav:not(:hover) .profileInner {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.sidenav:hover .reportTab {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Com a view aberta, a aba fica destacada mesmo com o sidenav recolhido —
+   é a única pista de "estou no relatório" quando a barra está a 56px. */
+.sidenav .reportTabActive,
+.sidenav:hover .reportTabActive {
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.reportIcon {
+    color: var(--sw-on-primary);
+    opacity: 0.85;
+    transition: opacity var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.reportTab:hover .reportIcon,
+.reportTabActive .reportIcon {
+    opacity: 1;
+}
+
+.unreadBadge {
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--sw-status-success);
+    color: #ffffff;
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-bold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: 2px solid var(--sw-sidenav-bg, #4f46e5);
+    box-sizing: border-box;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.unreadLabelPill {
+    margin-left: 8px;
+    background: var(--sw-status-success);
+    color: #ffffff;
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-bold);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    line-height: 1.2;
+    flex-shrink: 0;
+}

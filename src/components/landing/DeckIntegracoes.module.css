@@ -1,0 +1,244 @@
+/* Painel animado das integrações (ver DeckIntegracoes.tsx).
+   Sem fundo: a grade fica direto sobre a página; peças com as superfícies e cores do sistema.
+   Cada peça preenche a célula inteira (a borda dela é a linha da grade).
+   Um raio só para tudo: --raio nas peças e nos elementos de dentro (imagens, ícones, selos). */
+
+.deck {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Linhas da grade em roxo do sistema, visíveis nos dois temas */
+  --linha: color-mix(in srgb, var(--sw-primary) 55%, transparent);
+  --raio: var(--radius-md);
+  position: relative;
+  width: 480px;
+  /* Cabe na coluna da seção (antes era a largura da tela, e no celular passava da borda direita) */
+  max-width: 100%;
+}
+
+.painel {
+  position: relative;
+  width: 100%;
+}
+
+/* Linhas da grade: posição em % e transição, para deslizar quando a cena troca */
+.linhaV,
+.linhaH {
+  position: absolute;
+  transition: left 0.8s var(--ease), top 0.8s var(--ease), height 0.8s var(--ease), opacity 0.4s var(--ease);
+}
+
+.linhaV {
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--linha);
+}
+
+.linhaH {
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--linha);
+}
+
+/* Itens: preenchem a célula; aparecem um a um (escala + opacidade) */
+.item {
+  position: absolute;
+  display: flex;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.35s var(--ease), transform 0.6s var(--ease);
+  transition-delay: 0s;
+}
+
+.itemAtivo {
+  opacity: 1;
+  transform: none;
+}
+
+/* Respiro de 5px de cada lado: entre duas peças vizinhas sobra um vão de 10px com a linha no meio */
+.item > * {
+  flex: 1;
+  min-width: 0;
+  margin: 5px;
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.foto {
+  background: var(--sw-surface-raised);
+}
+
+.foto .fotoImg {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+
+.logo {
+  background: var(--sw-surface-raised);
+  display: grid;
+  place-items: center;
+}
+
+.logo img {
+  width: 40%;
+  height: 40%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.etiqueta {
+  display: flex;
+  align-items: center;
+  background: var(--sw-surface-raised);
+  color: var(--sw-text-base);
+}
+
+/* O quadrado do ícone tem a altura da faixa */
+.etiquetaIcone {
+  align-self: stretch;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--sw-text-base);
+  color: var(--sw-bg);
+  border-radius: var(--raio);
+  flex-shrink: 0;
+}
+
+.etiquetaTexto {
+  padding: 0 16px;
+  font-size: var(--font-2xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--sw-surface-raised);
+  color: var(--sw-text-base);
+}
+
+.cartaoImagem {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--raio);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.cartaoImagem > svg,
+.cartaoImagem .cartaoImagemFoto {
+  border-radius: 0 !important;
+}
+
+.cartaoIcone {
+  color: var(--sw-primary);
+  background: color-mix(in srgb, var(--sw-primary) 16%, transparent);
+}
+
+.cartaoTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cartaoTexto strong {
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cartaoTexto > span {
+  font-size: var(--font-3xs);
+  color: var(--sw-text-muted);
+  white-space: nowrap;
+}
+
+.cartaoAoVivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartaoAoVivo i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sw-status-success);
+}
+
+.cartaoSelo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--raio);
+  display: grid;
+  place-items: center;
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-bold);
+  color: #fff;
+  background: color-mix(in srgb, var(--sw-primary) 62%, #5b21b6);
+}
+
+.cartaoSeloVerde {
+  background: var(--sw-status-success);
+}
+
+@media (max-width: 640px) {
+  /* Faixa baixa (~37px): o quadrado claro de altura inteira parecia botão sem estilo.
+     Aqui o ícone vai num quadrado roxo suave com respiro, como o do cartão do agente. */
+  /* Tamanho explícito: o Safari do iPhone não resolve aspect-ratio com altura esticada
+     (o quadrado virava uma pílula alta e fina). */
+  .etiquetaIcone {
+    align-self: center;
+    aspect-ratio: auto;
+    width: 26px;
+    height: 26px;
+    margin: 0 0 0 6px;
+    background: color-mix(in srgb, var(--sw-primary) 16%, transparent);
+    color: var(--sw-primary);
+    border-radius: var(--radius-sm);
+  }
+
+  .etiquetaIcone svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .etiquetaTexto {
+    padding: 0 10px 0 4px;
+    font-size: 12px;
+    font-weight: var(--weight-medium);
+  }
+
+  .cartao {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .cartaoImagem,
+  .cartaoSelo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .cartaoTexto strong {
+    font-size: 12px;
+  }
+
+  .cartaoTexto > span {
+    font-size: 11px;
+  }
+}

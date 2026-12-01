@@ -1,0 +1,1973 @@
+/* Landing pública do LinkB2B. Visual do próprio sistema (tokens --sw-*), com a intensidade
+   vindo de tipografia grande, roxo forte e movimento. Cores fixas só no celular (que imita
+   os tokens do app mobile) e nos logos fictícios. */
+
+.pagina {
+  --lp-roxo: color-mix(in srgb, var(--sw-primary) 62%, #5b21b6);
+  --lp-roxo-brilho: color-mix(in srgb, var(--sw-primary) 40%, transparent);
+  --lp-card: var(--sw-surface-raised);
+  --lp-gutter: 40px;
+  --lp-largura: 1560px;
+  --lp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* tokens do app mobile (canvas + folha), tema escuro */
+  --lp-m-canvas: #0a0a0a;
+  --lp-m-folha: #181818;
+  --lp-m-campo: #242424;
+  --lp-m-texto: #f5f5f5;
+  --lp-m-fraco: rgba(255, 255, 255, 0.4);
+  --lp-m-elevado: rgba(255, 255, 255, 0.08);
+  --lp-m-fio: rgba(255, 255, 255, 0.09);
+  --lp-m-vidro: rgba(255, 255, 255, 0.16);
+  --lp-m-primaria: #818cf8;
+  --lp-m-verde: #34d17c;
+  --lp-m-nota: #1e1e1e;
+  --lp-m-nota-texto: inherit;
+  --lp-m-lig-fundo: #143724;
+  --lp-m-lig-texto: #ffffff;
+  --lp-m-lig-tempo: #b8f5d0;
+  --lp-m-lig-pulso: #34d17c;
+  --lp-m-lig-sombra: rgba(0, 0, 0, 0.45);
+
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--sw-bg);
+  color: var(--sw-text-base);
+  scroll-behavior: smooth;
+}
+
+:global([data-theme='light']) .pagina {
+  --lp-m-canvas: #e8e8e8;
+  --lp-m-folha: #ffffff;
+  --lp-m-campo: #f2f2f2;
+  --lp-m-texto: #0b0b0b;
+  --lp-m-fraco: rgba(0, 0, 0, 0.48);
+  --lp-m-elevado: rgba(0, 0, 0, 0.06);
+  --lp-m-fio: rgba(0, 0, 0, 0.08);
+  --lp-m-vidro: rgba(0, 0, 0, 0.08);
+  --lp-m-primaria: #4f46e5;
+  --lp-m-verde: #16a34a;
+  --lp-m-nota: #fef9c3;
+  --lp-m-nota-texto: #111;
+  --lp-m-lig-fundo: #0b0b0b;
+  --lp-m-lig-texto: #ffffff;
+  --lp-m-lig-tempo: rgba(255, 255, 255, 0.7);
+  --lp-m-lig-pulso: #22c55e;
+  --lp-m-lig-sombra: rgba(0, 0, 0, 0.3);
+}
+
+.muted {
+  color: var(--sw-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* ── Topo ─────────────────────────────────────────────────────── */
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* largura total; o conteúdo alinha com a coluna de var(--lp-largura) */
+  padding: 22px max(var(--lp-gutter), calc((100% - var(--lp-largura)) / 2 + var(--lp-gutter)));
+}
+
+/* Vidro do cabeçalho com blur PROGRESSIVO: camadas empilhadas, cada uma com o dobro do blur
+   da anterior e uma faixa própria de máscara. Em cima é forte (32px) e vai caindo em degradê
+   até 0,5px no pé, sem degrau. O tom de fundo acompanha a mesma rampa. */
+.topoVidro {
+  position: absolute;
+  inset: 0 0 -72px 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--sw-bg) 70%, transparent) 0%, color-mix(in srgb, var(--sw-bg) 35%, transparent) 55%, transparent 100%);
+}
+
+.topoVidro i {
+  position: absolute;
+  inset: 0;
+  --m: linear-gradient(to top, transparent var(--a), #000 var(--b), #000 var(--c), transparent var(--d));
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  backdrop-filter: blur(var(--blur)) saturate(160%);
+}
+
+.topoVidro i:nth-child(1) { --blur: 0.5px; --a: 0%;    --b: 12.5%; --c: 25%;   --d: 37.5%; }
+.topoVidro i:nth-child(2) { --blur: 1px;   --a: 12.5%; --b: 25%;   --c: 37.5%; --d: 50%; }
+.topoVidro i:nth-child(3) { --blur: 2px;   --a: 25%;   --b: 37.5%; --c: 50%;   --d: 62.5%; }
+.topoVidro i:nth-child(4) { --blur: 4px;   --a: 37.5%; --b: 50%;   --c: 62.5%; --d: 75%; }
+.topoVidro i:nth-child(5) { --blur: 8px;   --a: 50%;   --b: 62.5%; --c: 75%;   --d: 87.5%; }
+.topoVidro i:nth-child(6) { --blur: 16px;  --a: 62.5%; --b: 75%;   --c: 87.5%; --d: 100%; }
+.topoVidro i:nth-child(7) { --blur: 32px;  --a: 75%;   --b: 87.5%; --c: 100%;  --d: 100%; }
+
+/* Logo do cabeçalho maior, mantendo a proporção do tamanho md (ícone 28 : texto 22) */
+.marcaTopo {
+  font-size: 28px !important;
+  gap: 5px !important;
+}
+
+.marcaTopo svg {
+  width: 36px;
+  height: 36px;
+}
+
+.topoAcoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Cabeçalho em proporção maior: botões de 40px, texto --font-sm, padding lateral curto */
+.topoAcoes .linkFantasma,
+.topoAcoes .botaoRoxoSm {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: var(--font-sm);
+}
+
+.linkFantasma,
+.botaoFantasma {
+  color: var(--sw-text-muted);
+  text-decoration: none;
+  font-size: var(--font-2xs);
+  padding: 0 14px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  transition: background 0.2s var(--lp-ease), color 0.2s var(--lp-ease);
+}
+
+.linkFantasma:hover,
+.botaoFantasma:hover {
+  background: var(--sw-hover);
+  color: var(--sw-text-base);
+}
+
+.botaoRoxo,
+.botaoRoxoSm,
+.botaoBranco {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
+  transition: transform 0.2s var(--lp-ease), box-shadow 0.2s var(--lp-ease), filter 0.2s var(--lp-ease);
+}
+
+.botaoRoxoSm {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: var(--font-2xs);
+  background: var(--lp-roxo);
+  color: #fff;
+}
+
+.botaoRoxo {
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-size: var(--font-xs);
+  background: var(--lp-roxo);
+  color: #fff;
+  box-shadow: 0 12px 40px -8px var(--lp-roxo-brilho);
+}
+
+.botaoRoxo:hover,
+.botaoRoxoSm:hover,
+.botaoBranco:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.botaoRoxo:hover {
+  box-shadow: 0 18px 50px -8px var(--lp-roxo-brilho);
+}
+
+.botaoRoxo svg,
+.botaoBranco svg {
+  transition: transform 0.2s var(--lp-ease);
+}
+
+.botaoRoxo:hover svg,
+.botaoBranco:hover svg {
+  transform: translateX(3px);
+}
+
+.heroAcoes .botaoFantasma {
+  height: 52px;
+  font-size: var(--font-xs);
+  padding: 0 20px;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 8px var(--lp-gutter) 72px;
+  /* Corta o CRM de trás na borda da tela sem criar rolagem lateral */
+  overflow-x: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.heroBrilho {
+  position: absolute;
+  inset: -120px 0 auto 30%;
+  height: 720px;
+  background:
+    radial-gradient(closest-side at 60% 45%, color-mix(in srgb, var(--sw-primary) 30%, transparent), transparent),
+    radial-gradient(closest-side at 85% 70%, color-mix(in srgb, #f97316 14%, transparent), transparent);
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 0;
+  animation: respirar 7s ease-in-out infinite;
+}
+
+@keyframes respirar {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+.heroTexto {
+  position: relative;
+  z-index: 1;
+  /* Centrado na altura do celular */
+  align-self: center;
+  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.aoVivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sw-surface-raised);
+  color: var(--sw-text-muted);
+  font-size: var(--font-3xs);
+  margin-bottom: 24px;
+}
+
+.aoVivo i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sw-status-danger);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--sw-status-danger) 60%, transparent);
+  animation: pulsar 1.6s ease-out infinite;
+}
+
+@keyframes pulsar {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sw-status-danger) 55%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(40px, 5.6vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: var(--weight-semibold);
+}
+
+.tituloLeve {
+  font-weight: var(--weight-regular);
+}
+
+.tituloDestaque {
+  background: linear-gradient(100deg, var(--sw-primary) 0%, var(--lp-roxo) 45%, #f97316 110%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  animation: brilhoTexto 6s ease-in-out infinite;
+}
+
+@keyframes brilhoTexto {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.subtitulo {
+  margin: 28px 0 0;
+  max-width: 480px;
+  font-size: var(--font-xs);
+  line-height: 1.55;
+  color: var(--sw-text-muted);
+}
+
+.heroAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.heroProva {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  color: var(--sw-text-muted);
+  font-size: var(--font-2xs);
+}
+
+.pilha {
+  display: flex;
+}
+
+.pilhaRosto {
+  position: relative;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--sw-bg);
+}
+
+.pilhaRosto + .pilhaRosto {
+  margin-left: -10px;
+}
+
+/* Cena do celular com cartões flutuando em volta */
+.heroCena {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 6%;
+  padding: 12px 0;
+}
+
+/* Janela do CRM web atrás do celular: sai da coluna para a direita e some num degradê
+   nas bordas, para o celular ficar em primeiro plano. */
+.crmAtras {
+  position: absolute;
+  z-index: 0;
+  top: 56px;
+  left: 24%;
+  width: 150%;
+  max-width: 1100px;
+  border-radius: 20px;
+  transform: perspective(1800px) rotateY(-10deg) rotateX(3deg);
+  transform-origin: left center;
+  box-shadow: 0 50px 100px -30px rgba(0, 0, 0, 0.6), 0 0 160px -40px var(--lp-roxo-brilho);
+  /* --lp-abre (0 → 1, pela rolagem) desfaz o degradê das bordas até a tela aparecer inteira */
+  --lp-mask:
+    linear-gradient(90deg, #000 calc(55% + 45% * var(--lp-abre, 0)), transparent calc(98% + 40% * var(--lp-abre, 0))),
+    linear-gradient(180deg, #000 calc(70% + 30% * var(--lp-abre, 0)), transparent calc(100% + 30% * var(--lp-abre, 0)));
+  -webkit-mask-image: var(--lp-mask);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--lp-mask);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* Celular do topo: o invólucro recebe o transform da rolagem (o .celular tem a animação de entrada) */
+.heroCelular {
+  position: relative;
+  z-index: 2;
+  transform-origin: 0 0;
+}
+
+.heroFolga {
+  height: 0;
+}
+
+/* PC: o topo fica preso enquanto se rola a folga, e a cena se abre (useCenaRolagem). */
+@media (min-width: 981px) {
+  .hero {
+    position: sticky;
+    top: 84px;
+  }
+
+  .heroFolga {
+    height: 80vh;
+  }
+}
+
+.flutuante {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--ui-radius-card);
+  background: var(--sw-surface-raised);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  font-size: var(--font-3xs);
+  z-index: 3;
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+.flutuante div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.flutuante strong {
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.flutuante span {
+  color: var(--sw-text-muted);
+}
+
+/* "Negócio ganho" sobre o celular; "Decisor encontrado" sobre o computador */
+.flutuanteA {
+  bottom: 17%;
+  left: calc(6% - 112px);
+}
+
+.flutuanteB {
+  top: 5%;
+  right: 4%;
+  animation-delay: -3s;
+  /* cinza mais claro que os outros cartões (no tema claro fica praticamente branco) */
+  background: color-mix(in srgb, #ffffff 12%, var(--sw-surface-raised));
+}
+
+.flutIcone {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pill-success-bg, color-mix(in srgb, var(--sw-status-success) 18%, transparent));
+  color: var(--sw-status-success) !important;
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ── Celular (tela da empresa do app) ─────────────────────────── */
+
+/* Aparelho: moldura de titânio (anel metálico em degradê), bezel preto fino, vidro com reflexo */
+.celular {
+  --esc: calc(238 / 393);
+  position: relative;
+  width: 260px;
+  padding: 11px;
+  border-radius: 56px;
+  background: #000;
+  box-shadow:
+    0 0 0 2px #1a1a1c,
+    0 0 0 3.5px #5b5b60,
+    0 0 0 4.5px #2a2a2d,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 50px 90px -24px rgba(0, 0, 0, 0.75),
+    0 20px 40px -20px rgba(0, 0, 0, 0.6),
+    0 0 140px -30px var(--lp-roxo-brilho);
+  transform: rotate(-2deg);
+  animation: celularEntra 1s var(--lp-ease) both;
+}
+
+@keyframes celularEntra {
+  from { opacity: 0; transform: translateY(40px) rotate(-6deg); }
+  to { opacity: 1; transform: translateY(0) rotate(-2deg); }
+}
+
+/* A tela é montada nas medidas reais do app (393 × 852 pt) e reduzida por escala:
+   --esc = largura útil da tela do aparelho / 393. */
+.celularTela {
+  position: relative;
+  width: calc(393px * var(--esc));
+  height: calc(852px * var(--esc));
+  border-radius: 38px;
+  overflow: hidden;
+  background: var(--lp-m-canvas);
+}
+
+.mTela {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 393px;
+  height: 852px;
+  transform: scale(var(--esc));
+  transform-origin: top left;
+  overflow: hidden;
+  background: var(--lp-m-canvas);
+  color: var(--lp-m-texto);
+  font-family: -apple-system, 'SF Pro Text', 'SF Pro Display', var(--font-primary), sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mScroll {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Barra de status (sobre a foto) */
+.mStatus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 54px;
+  padding: 4px 32px 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.mIlha {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 126px;
+  height: 37px;
+  margin-left: -63px;
+  border-radius: 20px;
+  background: #000;
+}
+
+.mStatusIcones {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mBateria {
+  position: relative;
+  width: 27px;
+  height: 13px;
+  padding: 2px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.mBateria::after {
+  content: '';
+  position: absolute;
+  right: -3.5px;
+  top: 4px;
+  width: 2px;
+  height: 5px;
+  border-radius: 0 1px 1px 0;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.mBateria i {
+  display: block;
+  width: 78%;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* Cabeçalho no canvas: 210 + área da barra de status (59) */
+.mHero {
+  position: relative;
+  height: 269px;
+}
+
+.mHeroFoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 40%;
+  display: block;
+}
+
+/* HeroGradientOverlay do app: preto no topo (65% → 0) e a cor do canvas subindo da base */
+.mHeroTopo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.2) 50%, transparent 100%);
+}
+
+.mHeroBase {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--lp-m-canvas) 98%, transparent) 0%,
+    color-mix(in srgb, var(--lp-m-canvas) 70%, transparent) 45%,
+    color-mix(in srgb, var(--lp-m-canvas) 25%, transparent) 75%,
+    transparent 100%);
+}
+
+/* BotaoVoltar: círculo de 50 na cor da folha */
+.mVoltar {
+  position: absolute;
+  top: 67px;
+  left: 20px;
+  z-index: 2;
+  width: 50px;
+  height: 50px;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--lp-m-texto);
+  background: var(--lp-m-folha);
+}
+
+.mOrg {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Avatar de empresa na folha: raio = 35% do tamanho */
+.mOrgLogo {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+.mOrgLogo svg {
+  border-radius: 0 !important;
+}
+
+.mOrgTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1.5px 5px rgba(0, 0, 0, 0.9);
+}
+
+.mOrgNome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mOrgNome strong {
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mOrgNome img {
+  flex-shrink: 0;
+}
+
+.mDono {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* Folha: raio 34, recuo 20 */
+.mFolha {
+  position: relative;
+  min-height: 600px;
+  padding: 20px 20px 120px;
+  background: var(--lp-m-folha);
+  border-radius: 34px 34px 0 0;
+}
+
+.mAbas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* Capsule: altura 36 (md) / 32 (sm), padding 14 / 12, rótulo 15 / 13 semibold */
+.mCapsula {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--lp-m-elevado);
+  box-shadow: inset 0 0 0 1px var(--lp-m-vidro);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mCapsula em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.mCapsulaOn {
+  background: var(--lp-m-texto);
+  color: var(--lp-m-canvas);
+  box-shadow: none;
+}
+
+.mCapsulaSm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.mCapsulaPrimaria {
+  background: color-mix(in srgb, var(--lp-m-primaria) 16%, transparent);
+  color: var(--lp-m-primaria);
+  box-shadow: none;
+}
+
+.mLinhaAcao {
+  display: flex;
+  margin: 16px 0 4px;
+}
+
+/* Cabeçalho de seção da linha do tempo */
+.mSecao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 24px 0 10px;
+}
+
+.mSecaoPrimeira {
+  margin-top: 4px;
+}
+
+.mSecaoTitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mItem {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+
+.mTrilho {
+  width: 26px;
+  margin-right: 10px;
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--lp-m-fraco);
+  flex-shrink: 0;
+}
+
+.mFio {
+  flex: 1;
+  width: 0;
+  margin-top: 6px;
+  border-left: 1px dashed var(--lp-m-fio);
+}
+
+/* eventCard: raio 20, padding 16, fundo do campo */
+.mCard {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--lp-m-campo);
+  overflow: hidden;
+}
+
+.mCardTopo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mCardTopo strong {
+  flex: 1;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mFeito {
+  color: var(--lp-m-fraco);
+}
+
+.mMais {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--lp-m-fraco);
+}
+
+.mCheck {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--lp-m-fraco);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.mCheckOk {
+  background: var(--lp-m-verde);
+  box-shadow: none;
+}
+
+.mMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--lp-m-fraco);
+}
+
+.mChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--lp-m-elevado);
+}
+
+/* noteBox: de ponta a ponta do card (anula o padding 16) */
+.mNota {
+  margin: 12px -16px -16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--lp-m-nota);
+  color: var(--lp-m-nota-texto);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.mNota p {
+  margin: 0;
+}
+
+.mNota p + p {
+  margin-top: 4px;
+}
+
+/* Pílula verde da ligação em andamento (flutua sobre a tela) */
+.mLigacao {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 34px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 68px;
+  padding: 8px;
+  border-radius: 34px;
+  background: var(--lp-m-lig-fundo);
+  color: var(--lp-m-lig-texto);
+  box-shadow: 0 14px 40px var(--lp-m-lig-sombra);
+}
+
+.mLigacaoTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mLigacaoTexto strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mLigacaoTexto span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-m-lig-tempo);
+}
+
+.mPulso {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lp-m-lig-pulso);
+  animation: piscar 1.2s ease-in-out infinite;
+}
+
+@keyframes piscar {
+  50% { opacity: 0.25; }
+}
+
+.mDesligar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  color: #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ef4444;
+}
+
+/* Barrinha de gestos e reflexo do vidro */
+.mIndicador {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 7;
+  width: 140px;
+  height: 5px;
+  margin-left: -70px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.mReflexo {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 28%, transparent 42%);
+}
+
+/* Botões laterais: ação + volume à esquerda, liga/desliga à direita */
+.botaoLateral {
+  position: absolute;
+  width: 4px;
+  background: linear-gradient(90deg, #2a2a2d, #6b6b70 50%, #2a2a2d);
+}
+
+.botaoAcao { left: -7px; top: 112px; height: 30px; border-radius: 2px 0 0 2px; }
+.botaoVolMais { left: -7px; top: 164px; height: 56px; border-radius: 2px 0 0 2px; }
+.botaoVolMenos { left: -7px; top: 232px; height: 56px; border-radius: 2px 0 0 2px; }
+.botaoLigar { right: -7px; top: 190px; height: 88px; border-radius: 0 2px 2px 0; }
+
+/* ── Faixa de eventos ─────────────────────────────────────────── */
+
+.faixa {
+  position: relative;
+  /* Na frente do CRM e do celular do topo, que descem por trás dela; fundo sólido. */
+  z-index: 10;
+  overflow: hidden;
+  padding: 18px 0;
+  background: var(--sw-surface-raised);
+}
+
+.faixaTrilho {
+  display: flex;
+  gap: 40px;
+  width: max-content;
+  animation: correr 48s linear infinite;
+}
+
+.faixa:hover .faixaTrilho {
+  animation-play-state: paused;
+}
+
+@keyframes correr {
+  to { transform: translateX(-50%); }
+}
+
+.faixaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-2xs);
+  color: var(--sw-text-muted);
+  white-space: nowrap;
+}
+
+.faixaItem strong {
+  color: var(--sw-text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.evGanho {
+  color: var(--sw-status-success);
+}
+
+/* ── Números ──────────────────────────────────────────────────── */
+
+.numeros {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 120px var(--lp-gutter) 40px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.numeros div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+/* Números na serifada (Instrument Serif), grandes e finos; a unidade em itálico e apagada */
+.numeros strong {
+  font-size: clamp(64px, 8vw, 128px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.numeros strong em {
+  font-style: italic;
+  font-size: 0.55em;
+  letter-spacing: -0.01em;
+  color: var(--sw-text-muted);
+}
+
+.numeros div:first-child strong .contador {
+  color: var(--sw-primary);
+}
+
+/* Largura fixa dos dígitos: o número não "dança" enquanto conta */
+.contador {
+  font-variant-numeric: tabular-nums;
+}
+
+.numeros div > span {
+  max-width: 260px;
+  font-size: var(--font-2xs);
+  line-height: 1.5;
+  color: var(--sw-text-muted);
+}
+
+/* ── Seções ───────────────────────────────────────────────────── */
+
+.secao {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 96px var(--lp-gutter) 24px;
+}
+
+.secaoCabeca {
+  margin-bottom: 40px;
+}
+
+.etapa {
+  font-size: var(--font-3xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sw-primary);
+}
+
+.secaoCabeca h2,
+.bolso h2 {
+  margin: 12px 0 0;
+  max-width: 760px;
+  font-size: clamp(32px, 4.4vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: var(--weight-semibold);
+}
+
+/* Etapas logo depois de "Entre uma visita e outra": encosta na seção de cima */
+.secaoEtapas {
+  padding-top: 0;
+}
+
+/* Etapas: só tipografia. Verbo enorme por linha, número e frase ao lado. A linha acende no hover. */
+.etapas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.etapa1 {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 380px);
+  align-items: center;
+  gap: 24px;
+  padding: 18px 0;
+  cursor: default;
+}
+
+.etapa1 + .etapa1 {
+  box-shadow: 0 -1px 0 var(--sw-hover);
+}
+
+.etapaNum {
+  font-size: var(--font-2xs);
+  color: var(--sw-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.etapaVerbo {
+  margin: 0;
+  font-size: clamp(44px, 7vw, 112px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: var(--weight-regular);
+  color: color-mix(in srgb, var(--sw-text-base) 28%, transparent);
+  transition: color 0.35s var(--lp-ease), transform 0.35s var(--lp-ease);
+}
+
+.etapaTexto {
+  margin: 0;
+  font-size: var(--font-xs);
+  line-height: 1.55;
+  color: var(--sw-text-muted);
+  transition: color 0.35s var(--lp-ease);
+}
+
+.etapa1:hover .etapaVerbo {
+  color: var(--sw-text-base);
+  transform: translateX(10px);
+}
+
+.etapa1:hover .etapaVerbo em {
+  color: var(--sw-primary);
+}
+
+.etapa1:hover .etapaTexto {
+  color: var(--sw-text-base);
+}
+
+.etapaVerbo em {
+  font-style: normal;
+  transition: color 0.35s var(--lp-ease);
+}
+
+/* ── No bolso ─────────────────────────────────────────────────── */
+
+.bolso {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 140px var(--lp-gutter) 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.bolso .bolsoFrase {
+  margin: 0;
+  /* Sem o limite de 760px da regra antiga (.bolso h2): com nowrap a frase passava da caixa e saía do centro */
+  max-width: none;
+  /* Cada parte numa linha só: o tamanho acompanha a largura da tela em vez de quebrar */
+  white-space: nowrap;
+  font-size: min(5vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: var(--weight-regular);
+}
+
+/* Serifada itálica (Instrument Serif): um pouco maior para casar a altura com a sem serifa */
+.serifa {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: -0.02em;
+}
+
+.apagado {
+  color: color-mix(in srgb, var(--sw-text-base) 32%, transparent);
+}
+
+.bolsoTexto {
+  margin: 32px auto 0;
+  max-width: 760px;
+  font-size: var(--font-xs);
+  line-height: 1.6;
+  color: var(--sw-text-muted);
+}
+
+/* Seção do app no celular: frase à esquerda, o celular à direita (mesmo desenho das integrações) */
+.mobile {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 120px max(var(--lp-gutter), 8vw) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 64px;
+}
+
+.mobile .mobileFrase {
+  margin: 0;
+  font-size: clamp(44px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: var(--weight-regular);
+}
+
+.mobileTexto .bolsoTexto {
+  margin: 28px 0 0;
+  max-width: 460px;
+}
+
+.mobileCena {
+  display: flex;
+  justify-content: center;
+  padding-right: 4vw;
+}
+
+/* Este celular fica reto (o do topo é inclinado) */
+.mobileCena .celular {
+  transform: none;
+  animation: none;
+}
+
+/* ── Integrações ──────────────────────────────────────────────── */
+
+/* Frase de um lado, órbita do outro */
+.integracoes {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  /* Mais respiro nas laterais só nesta seção */
+  padding: 80px max(var(--lp-gutter), 8vw) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 64px;
+}
+
+.integracoesLado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.integracoes .integracoesFrase,
+.mcp .integracoesFrase {
+  margin: 16px 0 0;
+  font-size: clamp(44px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: var(--weight-regular);
+}
+
+.integracoesTexto {
+  margin: 28px 0 0;
+  max-width: 440px;
+  font-size: var(--font-xs);
+  line-height: 1.6;
+  color: var(--sw-text-muted);
+}
+
+/* ── CTA final ────────────────────────────────────────────────── */
+
+.final {
+  position: relative;
+  isolation: isolate;
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 180px var(--lp-gutter) 160px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+}
+
+/* O mesmo brilho do topo (.heroBrilho), centralizado atrás da frase */
+.finalBrilho {
+  position: absolute;
+  inset: 10% 5%;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side at 45% 50%, color-mix(in srgb, var(--sw-primary) 34%, transparent), transparent),
+    radial-gradient(closest-side at 70% 60%, color-mix(in srgb, #f97316 16%, transparent), transparent);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: respirar 7s ease-in-out infinite;
+}
+
+.finalFrase {
+  margin: 0;
+  font-size: clamp(44px, 7.6vw, 120px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: var(--weight-regular);
+}
+
+.finalFrase .tituloDestaque {
+  font-weight: var(--weight-semibold);
+}
+
+/* ── Rodapé ───────────────────────────────────────────────────── */
+
+.rodape {
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 28px var(--lp-gutter) 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  font-size: var(--font-3xs);
+  box-shadow: 0 -1px 0 var(--sw-hover);
+}
+
+.rodape nav {
+  display: flex;
+  gap: 20px;
+}
+
+.rodape a {
+  color: var(--sw-text-muted);
+  text-decoration: none;
+  transition: color 0.2s var(--lp-ease);
+}
+
+.rodape a:hover {
+  color: var(--sw-text-base);
+}
+
+.rodapeNota {
+  margin-left: auto;
+  color: var(--sw-text-muted);
+}
+
+/* ── Revelar ao rolar ─────────────────────────────────────────── */
+
+/* Presos à rolagem: --rv (entrada) e --p (progresso longo) vêm do useCenaRolagem. Sem transição,
+   seguem o dedo/a roda e voltam ao rolar para cima. */
+.animado [data-revelar] {
+  opacity: var(--rv, 0);
+  translate: 0 calc((1 - var(--rv, 0)) * 48px);
+}
+
+/* A etapa que passa no meio da tela acende como no hover */
+.etapa1[data-ativa] .etapaVerbo {
+  color: var(--sw-text-base);
+  transform: translateX(10px);
+}
+
+.etapa1[data-ativa] .etapaVerbo em {
+  color: var(--sw-primary);
+}
+
+.etapa1[data-ativa] .etapaTexto {
+  color: var(--sw-text-base);
+}
+
+/* "Agora ele trabalha para você." acende conforme a frase sobe */
+.animado .bolso .serifa {
+  color: color-mix(in srgb, var(--sw-text-base) calc(32% + 68% * var(--p, 1)), transparent);
+}
+
+/* O celular da seção do app endireita e sobe */
+.animado .mobileCena .celular {
+  transform: translateY(calc((1 - var(--p, 1)) * 90px)) rotate(calc((1 - var(--p, 1)) * 6deg)) scale(calc(0.9 + 0.1 * var(--p, 1)));
+}
+
+/* O painel de integrações chega um pouco depois da frase */
+.animado .integracoes > :last-child,
+.animado .mcp > :last-child {
+  translate: 0 calc((1 - var(--p, 1)) * 80px);
+}
+
+/* A frase final cresce até o tamanho cheio */
+.animado .finalFrase {
+  transform: scale(calc(0.86 + 0.14 * var(--p, 1)));
+}
+
+
+/* ── Responsivo ───────────────────────────────────────────────── */
+
+@media (max-width: 980px) {
+  .pagina {
+    --lp-gutter: 24px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 8px;
+    gap: 56px;
+  }
+
+  .heroTexto {
+    padding-top: 24px;
+  }
+
+  /* O CRM web aparece também aqui: atrás e acima do celular, inclinado; a rolagem o deixa reto
+     e inteiro em cima, e o celular desce para mostrá-lo. */
+  .heroCena {
+    justify-content: center;
+    /* embaixo: espaço para o aparelho descer quando o CRM abre */
+    padding: calc(min(820px, 125vw) * 0.3) 0 calc(min(820px, 125vw) * 0.2 + 24px);
+  }
+
+  .crmAtras {
+    top: 0;
+    left: 8%;
+    width: min(820px, 125vw);
+    max-width: none;
+  }
+
+  .etapa1 {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+
+  .etapaTexto {
+    grid-column: 2;
+  }
+
+  .integracoes,
+  .mobile {
+    /* minmax(0, …): a coluna não cresce com o painel de 480px (ele é que encolhe) */
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .mobileTexto {
+    text-align: center;
+  }
+
+  .mobileTexto .bolsoTexto {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .integracoesLado {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .pagina {
+    --lp-gutter: 16px;
+  }
+
+  .topoAcoes .linkFantasma,
+  .topoAcoes .botaoRoxoSm {
+    height: 40px;
+    padding: 0 14px;
+    font-size: var(--font-2xs);
+  }
+
+  .numeros {
+    grid-template-columns: 1fr;
+    padding-top: 64px;
+  }
+
+  /* Mesmo recuo lateral do resto da página (8vw roubava largura da grade das integrações) */
+  .integracoes,
+  .mcp,
+  .mobile {
+    padding-left: var(--lp-gutter);
+    padding-right: var(--lp-gutter);
+  }
+
+  .secao {
+    padding-top: 72px;
+  }
+
+  .flutuanteA {
+    left: 0;
+    top: 6%;
+  }
+
+  .flutuanteB {
+    top: auto;
+    right: 0;
+    bottom: 34%;
+  }
+
+  .celular {
+    --esc: calc(228 / 393);
+    width: 250px;
+  }
+
+  .heroCena {
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .flutuanteA {
+    left: 0;
+    top: auto;
+    bottom: 8%;
+  }
+
+  .titulo {
+    font-size: 14vw;
+  }
+
+  .bolso {
+    padding-top: 96px;
+  }
+
+  /* No celular a frase quebra (com nowrap ela ficava com ~19px) */
+  .bolso .bolsoFrase {
+    white-space: normal;
+    text-wrap: balance;
+    font-size: 10.5vw;
+    line-height: 1.02;
+  }
+
+  .final {
+    padding: 120px var(--lp-gutter) 110px;
+  }
+
+  .rodapeNota {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* O painel de integrações (`data-sempre-anima`) continua animando: é o produto em ação. */
+  .pagina *:not([data-sempre-anima], [data-sempre-anima] *),
+  .pagina *:not([data-sempre-anima], [data-sempre-anima] *)::before,
+  .pagina *:not([data-sempre-anima], [data-sempre-anima] *)::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Baixar o app (/baixar-app) ───────────────────────────────── */
+
+.baixar {
+  position: relative;
+  overflow-x: clip;
+  max-width: var(--lp-largura);
+  min-height: calc(100vh - 84px);
+  margin: 0 auto;
+  padding: 24px var(--lp-gutter) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+
+.baixarTexto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.baixarFrase {
+  margin: 0;
+  font-size: clamp(48px, 7vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: var(--weight-regular);
+}
+
+.baixarSub {
+  margin: 28px 0 0;
+  max-width: 440px;
+  font-size: var(--font-xs);
+  line-height: 1.6;
+  color: var(--sw-text-muted);
+}
+
+/* No lugar do botão de download, enquanto o app não está nas lojas: mesma forma, sem ação */
+.baixarEmBreve {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  margin-top: 36px;
+  padding: 0 24px;
+  border-radius: 14px;
+  background: var(--sw-surface-raised);
+  color: var(--sw-text-muted);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.baixarCena {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding-right: 4vw;
+}
+
+@media (max-width: 980px) {
+  .baixar {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 40px;
+  }
+
+  .baixarTexto {
+    align-items: center;
+  }
+
+  .baixarCena {
+    padding-right: 0;
+  }
+}
+
+/* ── Assistente de IA (MCP) ───────────────────────────────────────
+   Frase à esquerda; à direita a réplica do Claude Code com o LinkB2B conectado. Tela de terceiro: o terminal
+   mantém o tema escuro dele nos dois temas da página (como o tema do terminal do sistema). */
+
+.mcp {
+  position: relative;
+  max-width: var(--lp-largura);
+  margin: 0 auto;
+  padding: 100px max(var(--lp-gutter), 8vw) 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+/* O texto fica por cima da janela (que só encosta nele no ângulo). */
+.mcp .integracoesLado {
+  position: relative;
+  z-index: 2;
+}
+
+/* Cada metade da frase numa linha só: o tamanho segue a largura da coluna. */
+.mcp .integracoesFrase {
+  font-size: min(4.1vw, 76px);
+  white-space: nowrap;
+}
+
+/* ── Réplica do Claude Code no Windows Terminal ──
+   Tela de terceiro: mantém o tema escuro dele nos dois temas da página. Fica ao lado do texto, passando um
+   pouco da borda direita, em ângulo. */
+.cc {
+  position: relative;
+  z-index: 1;
+  margin: 0 -4vw 0 0;
+  width: calc(100% + 4vw);
+  max-width: 900px;
+  justify-self: end;
+  container-type: inline-size;
+  /* Em ângulo, virada para o texto, como o CRM do topo. */
+  transform: perspective(1800px) rotateY(-14deg) rotateX(5deg);
+  transform-origin: 0% 50%;
+}
+
+/* O brilho roxo/laranja das telas do topo e do fechamento, por baixo da janela. */
+.cc::before {
+  content: '';
+  position: absolute;
+  /* Bem maior que a janela (opaca): o que aparece é o halo em volta dela. */
+  inset: -32% -18% -38% -24%;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side at 40% 48%, color-mix(in srgb, var(--sw-primary) 48%, transparent), transparent),
+    radial-gradient(closest-side at 72% 72%, color-mix(in srgb, #f97316 28%, transparent), transparent);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: respirar 7s ease-in-out infinite;
+}
+
+/* Paralaxe: enquanto a seção atravessa a tela (--passa 0 → 1), a janela anda 260px a menos que a página:
+   começa abaixo do texto e termina acima dele. Centrada quando a seção está no meio. */
+.animado .mcp .cc {
+  translate: 0 calc((0.5 - var(--passa, 0.5)) * 260px);
+}
+
+.ccJanela {
+  --cc-fundo: #1c1c1c;
+  --cc-barra: #121212;
+  --cc-aba: #262626;
+  --cc-texto: #cccccc;
+  --cc-forte: #f2f2f2;
+  --cc-apagado: #8b8b8b;
+  --cc-faixa: #303030;
+  --cc-linha: #3a3a3a;
+  --cc-laranja: #d77757;
+  --cc-vermelho: #f14c4c;
+  --cc-ambar: #e5a50a;
+  font-size: clamp(8px, 1.5cqi, 13px);
+  border-radius: 10px;
+  background: var(--cc-fundo);
+  color: var(--cc-texto);
+  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, var(--font-mono);
+  line-height: 1.5;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 40px 100px -24px rgba(0, 0, 0, 0.6);
+}
+
+/* A página põe a fonte do sistema em p/strong: dentro do terminal tudo é monoespaçado. */
+.ccJanela * {
+  font-family: inherit;
+}
+
+.ccAbas {
+  display: flex;
+  align-items: stretch;
+  height: 3em;
+  padding: 0.5em 0 0 0.6em;
+  background: var(--cc-barra);
+  font-family: 'Segoe UI', var(--font-sans, sans-serif) !important;
+  font-size: 0.92em;
+}
+
+.ccAbas * {
+  font-family: 'Segoe UI', var(--font-sans, sans-serif);
+}
+
+.ccAba {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0 1em;
+  border-radius: 0.6em 0.6em 0 0;
+  color: var(--cc-apagado);
+  white-space: nowrap;
+}
+
+.ccAbaAtiva {
+  background: var(--cc-fundo);
+  color: var(--cc-forte);
+}
+
+.ccAbaAtiva b {
+  margin-left: 1.4em;
+  font-weight: 400;
+  color: var(--cc-apagado);
+}
+
+.ccAbaIcone {
+  font-style: normal;
+  color: var(--cc-laranja);
+}
+
+.ccMais {
+  display: flex;
+  align-items: center;
+  padding: 0 0.9em;
+  color: var(--cc-apagado);
+}
+
+.ccJanelaBotoes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  color: var(--cc-apagado);
+}
+
+.ccJanelaBotoes span {
+  width: 3.4em;
+  text-align: center;
+}
+
+.ccTela {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.6em 1.4em 1.1em;
+}
+
+.ccTela p {
+  margin: 0;
+}
+
+.ccCabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  margin-bottom: 0.6em;
+  padding-left: 0.2em;
+}
+
+.ccCabecalho strong {
+  font-weight: 700;
+  color: var(--cc-forte);
+}
+
+.ccMascote {
+  width: 5.6em;
+  height: auto;
+  fill: var(--cc-laranja);
+  flex-shrink: 0;
+}
+
+.ccApagado {
+  color: var(--cc-apagado);
+}
+
+.ccLinha {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Linhas acendem uma a uma com a rolagem (sem transição: segue o "reduzir movimento"). */
+.animado .mcp .ccLinha {
+  --vis: clamp(0, calc(var(--p, 1) * 9 - var(--i) - 1), 1);
+  opacity: var(--vis);
+}
+
+/* Mensagem do vendedor: faixa cinza na largura toda, como o Claude Code mostra o que você digitou. */
+.ccVoce {
+  margin: 0 -1.4em !important;
+  padding: 0.25em 1.4em;
+  background: var(--cc-faixa);
+  color: var(--cc-forte);
+}
+
+.ccVoce span {
+  margin-right: 0.5em;
+  color: var(--cc-apagado);
+}
+
+.ccResumo {
+  padding-left: 1.7em;
+  color: var(--cc-apagado);
+}
+
+.ccClaude {
+  display: flex;
+  gap: 0.8em;
+  color: var(--cc-forte);
+}
+
+.ccClaude > span:first-child {
+  flex-shrink: 0;
+  color: var(--cc-forte);
+}
+
+.ccEntrada {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-top: 0.4em;
+  padding: 0.5em 0;
+  box-shadow:
+    inset 0 1px 0 var(--cc-linha),
+    inset 0 -1px 0 var(--cc-linha);
+  color: var(--cc-forte);
+}
+
+.ccEntrada i {
+  width: 0.15em;
+  height: 1.2em;
+  background: var(--cc-vermelho);
+}
+
+.ccModo {
+  padding-left: 1em;
+  color: var(--cc-ambar);
+}
+
+/* "Funciona com": marca + nome, sem caixa; apagados e acendem no hover. */
+.mcpCompativeis {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mcpCompativeisRotulo {
+  font-size: var(--font-2xs);
+  color: var(--sw-text-muted);
+}
+
+.mcpCompativeis ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+
+.mcpCompativeis li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--font-2xs);
+  color: color-mix(in srgb, var(--sw-text-base) 55%, transparent);
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mcpCompativeis li:hover {
+  color: var(--sw-text-base);
+}
+
+@media (max-width: 980px) {
+  .mcp {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .mcp .integracoesLado {
+    align-items: center;
+    text-align: center;
+  }
+
+  .mcp .integracoesFrase {
+    font-size: min(9vw, 64px);
+  }
+
+  .cc {
+    margin: 32px 0 0;
+    width: 100%;
+    justify-self: stretch;
+    transform: perspective(1800px) rotateX(4deg);
+  }
+
+  .animado .mcp .cc {
+    translate: 0 calc((1 - var(--p, 1)) * 60px);
+  }
+
+  .mcpCompativeis {
+    align-items: center;
+  }
+
+  .mcpCompativeis ul {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .mcp {
+    padding: 56px 16px 24px;
+    gap: 36px;
+  }
+}

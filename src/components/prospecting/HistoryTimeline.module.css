@@ -1,0 +1,1044 @@
+/* ==========================================================================
+   HISTORY TIMELINE — Design Dark Console & Hierarquia Visual Pai / Filho
+   Fundo preto puro (#000000), bordas arredondadas (14px), abas em pílula
+   e caixas filhas de conteúdo estilizadas.
+   ========================================================================== */
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+}
+
+/* ── Abas Superiores em Pílula (Estilo Composer) ────────────────────────── */
+.tabsRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    border-bottom: none;
+}
+
+.addBudgetBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    background: var(--sw-sidenav-bg, #4f46e5);
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.addBudgetBtn:hover {
+    color: #ffffff;
+    background: #4338ca;
+}
+
+.addBudgetBtn:active {
+    transform: translateY(1px);
+}
+
+
+.tabs button {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    font-size: var(--font-2xs);
+    font-weight: 500;
+    color: var(--sw-text-muted, #727272);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.tabs button:hover {
+    color: var(--sw-text-base, #ffffff);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+:global([data-theme='light']) .tabs button:hover {
+    color: #000000;
+    background: #f4f4f4;
+}
+
+.tabs button.activeTab {
+    color: var(--sw-text-base, #ffffff) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    font-weight: 600;
+}
+
+:global([data-theme='light']) .tabs button.activeTab {
+    color: #000000 !important;
+    background: #ebebeb !important;
+}
+
+/* ── Container da Timeline e Seções ─────────────────────────────────────── */
+.timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.empty {
+    padding: 36px 0;
+    text-align: center;
+    color: var(--sw-text-muted, #727272);
+    font-size: var(--font-2xs);
+    font-style: italic;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sectionHeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
+    margin-bottom: 8px;
+}
+
+/* ── Tags de Seção (Lado Esquerdo) ────────────────────────────────────────── */
+.sectionHeader {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--ui-radius-control);
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    width: fit-content;
+    box-sizing: border-box;
+    user-select: none;
+    border: none;
+    transition: all 0.15s ease;
+}
+
+.sectionToday {
+    background: color-mix(in srgb, var(--sw-status-success) 12%, transparent);
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+.sectionUpcoming {
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--sw-primary, #818cf8);
+}
+
+.sectionOverdue {
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--sw-status-danger, #ef4444);
+}
+
+.sectionHistory {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--sw-text-muted, #a1a1a1);
+}
+
+:global([data-theme='light']) .sectionToday {
+    background: var(--sw-status-success); /* verde padrão do sistema */
+    color: #ffffff;
+}
+
+:global([data-theme='light']) .sectionUpcoming {
+    background: var(--sw-primary); /* índigo do "Pra Frente" */
+    color: #ffffff;
+}
+
+:global([data-theme='light']) .sectionOverdue {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+:global([data-theme='light']) .sectionHistory {
+    background: #f4f4f4;
+    color: #535353;
+}
+
+/* ── Botão Seletor / Dropdown de Filtro (Lado Direito) ─────────────────────── */
+.filterDropdown {
+    display: inline-flex;
+    width: auto !important;
+    margin-left: auto;
+}
+
+.filterDropdown :global(.customTriggerBtn) {
+    min-height: 26px;
+    height: 26px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filterTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-card-active);
+    border: none;
+    color: var(--sw-text-muted);
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.filterTrigger:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+}
+
+:global(.open) .filterTrigger {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+:global(.open) .filterChevron {
+    transform: rotate(180deg);
+}
+
+.filterChevron {
+    opacity: 0.65;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
+}
+
+.filterTrigger:hover .filterChevron {
+    opacity: 0.95;
+}
+
+/* ── Estrutura da Linha (Timeline Side + Card) ──────────────────────────── */
+.eventRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+}
+
+/* Linha e Ícone Lateral */
+.timelineSide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 24px;
+    flex-shrink: 0;
+    padding-top: 14px;
+    align-self: stretch;
+}
+
+.iconCircle {
+    width: 24px;
+    height: 24px;
+    background: transparent !important;
+    border: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sw-text-muted, #a2a2a2);
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+:global([data-theme='light']) .iconCircle {
+    background: transparent !important;
+    border: none !important;
+    color: #727272;
+}
+
+.iconCircleDone {
+    color: var(--sw-status-success, var(--sw-status-success)) !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.dashedLine {
+    flex-grow: 1;
+    width: 1px;
+    border-left: 1px dashed rgba(255, 255, 255, 0.12);
+    margin: 6px 0;
+    z-index: 1;
+}
+
+:global([data-theme='light']) .dashedLine {
+    border-left-color: #d3d3d3;
+}
+
+/* ── Card de Evento (DIV PAI) ────────────────────────────────────────────── */
+.eventCard {
+    flex-grow: 1;
+    background: var(--ui-card-bg);
+    border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-card);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.eventCard:hover {
+    border-color: var(--sw-border-strong);
+    box-shadow: none;
+}
+
+.cardWithBg {
+    background: #000000;
+}
+
+/* Dark: cards de tarefa/nota da timeline em #161616 */
+:global([data-theme='dark']) .eventCard,
+:global([data-theme='dark']) .cardWithBg {
+    background: #161616;
+    border: none;
+}
+
+:global([data-theme='dark']) .eventCard:hover {
+    border: none;
+}
+
+/* ── Header do Card (Título & Ações) ─────────────────────────────────────── */
+.eventHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+.quickActionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--sw-text-muted, #a2a2a2);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.quickActionBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--sw-text-base, #ffffff);
+}
+
+:global([data-theme='light']) .quickActionBtn:hover {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: #181818;
+}
+
+.titleArea {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.eventTitle {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--sw-text-base, #ffffff);
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+:global([data-theme='light']) .eventTitle {
+    color: #111111 !important;
+}
+
+:global([data-theme='light']) .eventMeta {
+    color: #535353 !important;
+}
+
+:global([data-theme='light']) .metaItem {
+    color: #535353 !important;
+}
+
+:global([data-theme='light']) .metaItem svg {
+    color: #535353 !important;
+}
+
+/* ── Checkbox & Ação de Concluir ────────────────────────────────────────── */
+.doneCheck {
+    color: var(--sw-status-success, var(--sw-status-success));
+    background: color-mix(in srgb, var(--sw-status-success) 15%, transparent);
+    border-radius: 50%;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.checkboxBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    color: transparent;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+:global([data-theme='light']) .checkboxBtn {
+    border-color: #a2a2a2;
+}
+
+.checkboxBtn:hover {
+    border-color: var(--sw-status-success, var(--sw-status-success));
+    background: color-mix(in srgb, var(--sw-status-success) 12%, transparent);
+    color: var(--sw-status-success, var(--sw-status-success));
+}
+
+.checkboxBtn:hover .checkboxCheckIcon {
+    opacity: 1;
+}
+
+.checkboxCheckIcon {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.checkboxBtnLoading {
+    border-color: var(--sw-primary, #6366f1);
+    cursor: not-allowed;
+}
+
+.spinner {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Metadados do Card ──────────────────────────────────────────────────── */
+.eventMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--font-2xs);
+    color: var(--sw-text-muted, #727272);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.metaItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.metaSeparator {
+    color: rgba(255, 255, 255, 0.18);
+    font-size: var(--font-4xs);
+    user-select: none;
+}
+
+:global([data-theme='light']) .metaSeparator {
+    color: rgba(0, 0, 0, 0.2);
+}
+
+.eventSubtext {
+    font-size: var(--font-2xs);
+    color: var(--sw-primary, #818cf8);
+    padding: 4px 0;
+    margin-bottom: 4px;
+    opacity: 0.9;
+}
+
+/* ── Div Filho de Conteúdo (Notas / Detalhes Encostados no Card Pai) ───── */
+.eventContent {
+    background: var(--ui-card-active);
+    border: none !important;
+    border-radius: var(--ui-radius-card);
+    padding: 12px 18px;
+    margin: 10px -20px -16px;
+    font-size: var(--font-xs);
+    line-height: 1.55;
+    color: var(--sw-text-base, #e4e4e4);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+:global([data-theme='light']) .eventContent strong,
+:global([data-theme='light']) .eventContent b {
+    color: #000000 !important;
+}
+
+.eventContent a {
+    color: var(--sw-primary, #818cf8);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.eventContent a:hover {
+    text-decoration: underline;
+}
+
+.eventContent p {
+    margin: 0;
+}
+
+.eventContent p+p {
+    margin-top: 8px;
+}
+
+/* Formatação e Recuo Elegante de Listas e Bullets */
+.eventContent ul,
+.callNote ul {
+    list-style-type: disc !important;
+    list-style-position: outside !important;
+    margin: 8px 0 8px 18px !important;
+    padding-left: 0 !important;
+}
+
+.eventContent ol,
+.callNote ol {
+    list-style-type: decimal !important;
+    list-style-position: outside !important;
+    margin: 8px 0 8px 18px !important;
+    padding-left: 0 !important;
+}
+
+.eventContent li,
+.callNote li {
+    margin-bottom: 5px !important;
+    padding-left: 4px !important;
+    line-height: 1.55 !important;
+}
+
+.eventContent li::marker,
+.callNote li::marker {
+    color: var(--sw-text-muted, #a2a2a2) !important;
+    font-size: 0.9em !important;
+}
+
+:global([data-theme='light']) .eventContent li::marker,
+:global([data-theme='light']) .callNote li::marker {
+    color: #535353 !important;
+}
+
+/* Call Note / Transcrições Encostadas e sem bordas.
+   Escuro: cinza sólido. Claro: amarelo sólido (post-it) com texto escuro. */
+.callNote {
+    background: var(--ui-card-active) !important;
+    border: none !important;
+    border-radius: var(--ui-radius-card) !important;
+    padding: 12px 18px !important;
+    margin: 10px -20px -16px;
+    color: var(--sw-text-base, #e4e4e4) !important;
+}
+
+.callNote,
+.callNote * {
+    color: var(--sw-text-base, #e4e4e4);
+}
+
+:global([data-theme='light']) .callNote {
+    background: #fef9c3 !important;
+}
+
+:global([data-theme='light']) .callNote,
+:global([data-theme='light']) .callNote * {
+    color: #111111 !important;
+}
+
+:global([data-theme='light']) .callNote strong,
+:global([data-theme='light']) .callNote b {
+    color: #000000 !important;
+}
+
+/* ── Estilos para Tarefas Concluídas ────────────────────────────────────── */
+.eventCardDone {
+    opacity: 0.85;
+}
+
+.eventCardDone:hover {
+    opacity: 1;
+}
+
+.eventCardDone .eventTitle {
+    color: var(--sw-text-muted, #727272);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+}
+
+:global([data-theme='light']) .eventCardDone .eventTitle {
+    color: #a1a1a1;
+    text-decoration-color: rgba(0, 0, 0, 0.3);
+}
+
+.eventCardDone .eventMeta {
+    color: var(--sw-text-subtle, #535353);
+}
+
+/* ── Modo Modal / Popover ────────────────────────────────────────────────── */
+.eventCardModal {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+.eventCardModal .eventTitle,
+:global([data-theme='light']) .eventCardModal .eventTitle {
+    color: #ffffff !important;
+    font-size: var(--font-2xs);
+    font-weight: 600;
+}
+
+.eventCardModal .eventMeta,
+:global([data-theme='light']) .eventCardModal .eventMeta,
+.eventCardModal .metaItem,
+:global([data-theme='light']) .eventCardModal .metaItem,
+.eventCardModal .metaItem svg,
+:global([data-theme='light']) .eventCardModal .metaItem svg {
+    color: #a2a2a2 !important;
+}
+
+.eventCardModal .metaSeparator,
+:global([data-theme='light']) .eventCardModal .metaSeparator {
+    color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.eventCardModal .checkboxBtn {
+    border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* No claro o popover é branco: o contorno branco da bolinha sumia. */
+:global([data-theme='light']) .eventCardModal .checkboxBtn {
+    border-color: #8a8a8a !important;
+}
+
+/* No popover o card não tem padding (quem tem é o popover: 12px 14px), então a
+   nota encosta nas bordas dele com a margem negativa DESSE padding — e não a de
+   -20/-16 do card normal, que a fazia vazar. Embaixo ela segue o raio do popover. */
+.eventCardModal .eventContent {
+    margin: 10px -14px -12px;
+    border-radius: 0 0 var(--ui-radius-card) var(--ui-radius-card);
+}
+
+.eventCardModal .eventSubtext,
+:global([data-theme='light']) .eventCardModal .eventSubtext {
+    color: #818cf8 !important;
+}
+
+/* ── Seção de Avisos (Updates de Sistema) ────────────────────────────────── */
+/* ── Seção de Avisos (Updates de Sistema) ────────────────────────────────── */
+.alertsSection {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sw-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.alertsTitle {
+    font-size: var(--font-3xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sw-text-muted, #727272);
+    margin-bottom: 8px;
+}
+
+.alertsList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.alertItem {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 0;
+    box-shadow: none;
+}
+
+:global([data-theme='light']) .alertItem {
+    background: transparent;
+    border: none;
+}
+
+.alertHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.alertHeader .alertTitle {
+    font-size: var(--font-3xs);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--sw-text-muted, #727272);
+}
+
+:global([data-theme='light']) .alertHeader .alertTitle {
+    color: #727272;
+}
+
+.alertTime {
+    font-size: var(--font-3xs);
+    font-style: italic;
+    color: var(--sw-text-subtle, #535353);
+    white-space: nowrap;
+}
+
+:global([data-theme='light']) .alertTime {
+    color: #a1a1a1;
+}
+
+.alertSubtext {
+    font-size: var(--font-3xs);
+    font-style: italic;
+    color: #535353;
+    margin-top: 1px;
+}
+
+:global([data-theme='light']) .alertSubtext {
+    color: #727272;
+}
+
+/* ── Link de Anexo de Arquivo / PDF (sem div pai, sem caixa e sem ícone) ──── */
+.pdfAttachmentWrapper {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 6px;
+    margin-bottom: 2px;
+}
+
+.pdfAttachmentLink {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-family: inherit;
+    font-size: var(--font-3xs);
+    font-weight: 500;
+    color: var(--sw-primary, #818cf8);
+    text-decoration: underline;
+    text-decoration-color: rgba(129, 140, 248, 0.45);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    text-align: left;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pdfAttachmentLink:hover {
+    color: #a5b4fc;
+    text-decoration-color: #a5b4fc;
+    opacity: 1;
+}
+
+:global([data-theme='light']) .pdfAttachmentLink {
+    color: var(--sw-primary, #6366f1);
+    text-decoration-color: rgba(99, 102, 241, 0.45);
+}
+
+:global([data-theme='light']) .pdfAttachmentLink:hover {
+    color: #4f46e5;
+    text-decoration-color: #4f46e5;
+}
+
+.pdfAttachmentText {
+    word-break: break-all;
+}
+
+.pdfAttachmentSize {
+    font-size: var(--font-3xs);
+    font-weight: 400;
+    color: var(--sw-text-muted, #a2a2a2);
+    text-decoration: none;
+}
+
+:global([data-theme='light']) .pdfAttachmentSize {
+    color: #727272;
+}
+
+/* ── Linha de Anexo Legada (fallback caso usada externamente) ─────────────── */
+.fileAttachmentLine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-top: 4px;
+}
+
+:global([data-theme='light']) .fileAttachmentLine {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.fileAttachmentInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.fileAttachmentName {
+    font-size: var(--font-3xs);
+    font-weight: 500;
+    color: var(--sw-text-base, #ffffff);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:global([data-theme='light']) .fileAttachmentName {
+    color: #111111;
+}
+
+.fileAttachmentSize {
+    font-size: var(--font-3xs);
+    color: var(--sw-text-muted, #a2a2a2);
+    flex-shrink: 0;
+}
+
+:global([data-theme='light']) .fileAttachmentSize {
+    color: #727272;
+}
+
+.fileDownloadBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    font-size: var(--font-3xs);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+
+.fileDownloadBtn:hover {
+    background: #38bdf8;
+    color: #090909;
+    border-color: #38bdf8;
+}
+
+:global([data-theme='light']) .fileDownloadBtn {
+    background: rgba(2, 132, 199, 0.1);
+    color: #0284c7;
+    border-color: rgba(2, 132, 199, 0.2);
+}
+
+:global([data-theme='light']) .fileDownloadBtn:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+/* ── Visualizador de PDF Direto no Sistema (só o PDF flutuando na tela) ──── */
+.pdfViewerOverlay {
+    position: fixed;
+    inset: 0;
+    background: transparent !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    padding: 24px;
+    cursor: zoom-out;
+    animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:global([data-theme='light']) .pdfViewerOverlay {
+    background: transparent !important;
+}
+
+/* Camada idêntica aos outros modais do sistema com máscara em degradê */
+.pdfViewerOverlay::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+
+    background: radial-gradient(ellipse 850px 720px at 50% 50%, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0) 80%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+
+    -webkit-mask-image: radial-gradient(ellipse 850px 720px at 50% 50%, #000000 25%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+    mask-image: radial-gradient(ellipse 850px 720px at 50% 50%, #000000 25%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+}
+
+:global([data-theme='light']) .pdfViewerOverlay::before {
+    background: radial-gradient(ellipse 850px 720px at 50% 50%, rgba(0, 0, 0, 0.08) 20%, rgba(0, 0, 0, 0.02) 50%, rgba(0, 0, 0, 0) 80%);
+}
+
+.pdfFloatingContainer {
+    position: relative;
+    z-index: 1;
+    max-height: 94vh;
+    max-width: 95vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: transparent !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    cursor: default;
+    animation: modalSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 10px 0;
+}
+
+.pdfFloatingContainer::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+.pdfCanvasPage {
+    background: #ffffff !important;
+    border-radius: 4px;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    display: block;
+    max-width: 95vw;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+.pdfViewerLoading {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: var(--font-xs);
+    font-weight: 500;
+}
+
+.pdfSpinner {
+    animation: spin 1s linear infinite;
+    color: var(--sw-primary, #818cf8);
+}
+
+.pdfViewerError {
+    position: relative;
+    z-index: 2;
+    background: rgba(24, 24, 24, 0.9);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: var(--radius-md);
+    padding: 24px 32px;
+    text-align: center;
+    color: #fca5a5;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pdfFallbackLink {
+    color: #818cf8;
+    text-decoration: underline;
+    font-size: var(--font-xs);
+}
+
+.pdfViewerCloseBtn {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1000000;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(24, 24, 24, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.pdfViewerCloseBtn:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    transform: scale(1.08);
+}
+/* Dark: notas (conteúdo do evento e notas de ligação) um degrau acima do card #161616. */
+:global([data-theme='dark']) .eventContent {
+    background: #1e1e1e;
+}
+
+:global([data-theme='dark']) .callNote {
+    background: #1e1e1e !important;
+}

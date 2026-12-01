@@ -1,0 +1,292 @@
+/* ==========================================================================
+   SINGLE DATE PICKER — Seletor de data única no padrão Obsidian/Console
+   Mesma linguagem visual, glassmorphism e tokens do DateRangePicker.
+   ========================================================================== */
+
+.container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* --- Trigger Padrão (quando não usa customTrigger) --- */
+.trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8, 8px);
+    background: transparent;
+    border: var(--sw-border-width, 1px) solid var(--sw-border);
+    border-radius: var(--radius-md, 8px);
+    height: 32px;
+    min-height: 32px;
+    padding: 0 var(--space-12, 12px);
+    font-family: var(--font-primary, inherit);
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-medium, 500);
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.trigger:hover {
+    color: var(--sw-text-base);
+    background: var(--sw-hover);
+    border-color: var(--sw-border-strong);
+}
+
+.triggerOpen {
+    color: var(--sw-primary);
+    background: var(--sw-primary-soft);
+    border-color: var(--sw-primary);
+}
+
+.triggerValue {
+    color: var(--sw-text-base);
+    font-variant-numeric: tabular-nums;
+}
+
+.triggerOpen .triggerValue {
+    color: var(--sw-primary);
+}
+
+.chevron {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0.7;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.customTriggerBtn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    text-align: left;
+}
+
+/* --- Popover --- */
+.popover {
+    position: absolute;
+    top: calc(100% + var(--space-6, 6px));
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    background: var(--dropdown-bg, #1c1c1c);
+    border: var(--sw-border-width, 1px) solid var(--sw-border);
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px 10px;
+    animation: pickerIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    width: max-content;
+    box-sizing: border-box;
+}
+
+:global([data-theme='light']) .popover {
+    background: #ffffff;
+    border-color: var(--sw-border-strong, #d3d3d3);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.popoverRight {
+    right: 0;
+    left: auto;
+}
+
+.popoverLeft {
+    left: 0;
+    right: auto;
+}
+
+@keyframes pickerIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Mês e Cabeçalho --- */
+.month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8, 8px);
+    width: 236px;
+}
+
+.monthHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 28px;
+    margin-bottom: 2px;
+}
+
+.monthLabel {
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-semibold, 600);
+    color: var(--sw-text-base);
+    letter-spacing: -0.1px;
+}
+
+.navBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm, 6px);
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+}
+
+.navBtn:hover:not(:disabled) {
+    background: var(--sw-hover);
+    color: var(--sw-text-base);
+}
+
+.navBtn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+/* --- Grade --- */
+.weekRow,
+.dayGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.weekRow {
+    margin-bottom: 2px;
+}
+
+.weekday {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    font-size: var(--font-4xs);
+    font-weight: var(--weight-semibold, 600);
+    color: var(--sw-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+}
+
+.cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    background: transparent;
+}
+
+.day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm, 6px);
+    font-family: inherit;
+    font-size: var(--font-3xs);
+    font-weight: var(--weight-medium, 500);
+    font-variant-numeric: tabular-nums;
+    color: var(--sw-text-base);
+    cursor: pointer;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.day:hover:not(:disabled) {
+    background: var(--sw-hover);
+}
+
+:global([data-theme='light']) .day:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.dayOutside {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.day:disabled {
+    color: var(--sw-text-muted);
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Dia Selecionado: Fundo Branco Puro e Texto Preto (Alto Contraste) */
+.daySelected,
+.daySelected:hover:not(:disabled) {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 700;
+}
+
+:global([data-theme='light']) .daySelected,
+:global([data-theme='light']) .daySelected:hover:not(:disabled) {
+    background: #000000 !important;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Marcador de Hoje Removido */
+.todayDot {
+    display: none !important;
+}
+
+/* --- Atalhos rápidos no topo ou rodapé --- */
+.quickBar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--sw-border-subtle);
+}
+
+.quickBtn {
+    flex: 1;
+    height: 24px;
+    padding: 0 4px;
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-sm, 4px);
+    font-size: var(--font-4xs);
+    font-weight: 500;
+    color: var(--sw-text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.quickBtn:hover {
+    background: var(--sw-hover);
+    color: var(--sw-text-base);
+}
+
+:global([data-theme='light']) .quickBtn {
+    background: #f4f4f4;
+    color: #535353;
+}
+
+:global([data-theme='light']) .quickBtn:hover {
+    background: #e7e7e7;
+    color: #171717;
+}

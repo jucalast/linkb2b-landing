@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4.2 4.2 15.6 15.6" width="512" height="512" fill="none">
+  <style>
+    path {
+      stroke: #818cf8;
+    }
+    @media (prefers-color-scheme: light) {
+      path {
+        stroke: #6366f1;
+      }
+    }
+  </style>
+  <path d="M12 6v12" stroke="#818cf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.196 9 6.804 15" stroke="#818cf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m6.804 9 10.392 6" stroke="#818cf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
